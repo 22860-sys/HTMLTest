@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <!-- Metadata พื้นฐานและการรองรับหน้าจอทุกขนาด (Responsive Viewport) -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Detective — เปรียบเทียบ iPhone 13–17 รุ่นธรรมดา (งบ ≤ 35,000 บาท)</title>
+
+  <!-- โหลดฟอนต์ Inter และ Noto Sans Thai (หากออฟไลน์จะสลับไปใช้ฟอนต์ระบบภาษาไทยอัตโนมัติ) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- โหลด Tailwind CSS และตั้งค่า Dark Mode แบบ Class -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Thai', 'Thonburi', 'Leelawadee UI', 'Tahoma', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- กฎสไตล์เสริมสำหรับ Transition, Scrollbar และโหมดพิมพ์ PDF (Print View) -->
+  <style>
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-enter {
+      animation: slideFadeIn 0.28s ease-out both;
+    }
+    .bar-grow {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* ปรับแถบเลื่อนให้ดูเรียบร้อยบนตารางแนวนอน */
+    .nice-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
+    .nice-scroll::-webkit-scrollbar-track { background: transparent; }
+    .nice-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 9999px; }
+    .nice-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.75); }
+
+    /* พื้นหลังไล่เฉดแบบนุ่มนวลและรายละเอียดตกแต่งเพิ่มเติม */
+    body {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.07), transparent 34%),
+        radial-gradient(circle at 50% 95%, rgba(99, 102, 241, 0.06), transparent 40%);
+      background-attachment: fixed;
+    }
+    html.dark body {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(59, 130, 246, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.1), transparent 36%),
+        radial-gradient(circle at 50% 95%, rgba(99, 102, 241, 0.1), transparent 42%);
+    }
+    .member-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .member-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.25);
+    }
+
+    /* กฎสำหรับการพิมพ์หรือบันทึกเป็น PDF (แสดงเนื้อหาทั้งหมดในรูปแบบเอกสาร 1-2 หน้า) */
+    @media print {
+      body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #0f172a !important;
+        font-size: 11px !important;
+      }
+      .member-card {
+        transform: none !important;
+        box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
+      #slide-view { display: none !important; }
+      #report-view { display: block !important; }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 12px !important;
+      }
+      a.print-link::after {
+        content: " (" attr(href) ")";
+        font-size: 9px;
+        color: #475569;
+        word-break: break-all;
+      }
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 overflow-x-hidden">
+
+  <!-- แถบนำทางด้านบน (ซ่อนอัตโนมัติเมื่อพิมพ์ PDF) -->
+  <header class="no-print sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- ตราสัญลักษณ์และชื่อโปรเจกต์ -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Inline SVG: แว่นขยายนักสืบข้อมูล -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path stroke-linecap="round" d="M20 20l-4-4M11 8v6M8 11h6"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold tracking-tight truncate">Data Detective</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">iPhone 13–17 (งบ ≤ 35,000 บ.)</div>
+        </div>
+      </div>
+
+      <!-- ปุ่มสลับโหมด สไลด์นำเสนอ / รายงานเต็ม -->
+      <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+        <button id="btn-mode-slide" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[34px] flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path stroke-linecap="round" d="M8 20h8M12 16v4"/></svg>
+          <span>สไลด์นำเสนอ</span>
+        </button>
+        <button id="btn-mode-report" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[34px] flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>รายงานครบทุกส่วน</span>
+        </button>
+      </div>
+
+      <!-- ปุ่มเครื่องมือด่วน: ส่งออก CSV, พิมพ์/PDF, เต็มจอ, สลับธีม -->
+      <div class="flex items-center gap-1.5">
+        <button id="btn-download-csv" type="button" title="ดาวน์โหลดไฟล์ CSV เปิดใน Excel / Google Sheets" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800/70 transition-colors flex items-center gap-1.5 min-h-[36px]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <span class="hidden sm:inline">CSV</span>
+        </button>
+        <button id="btn-print-pdf" type="button" title="พิมพ์หรือบันทึกสรุปเป็น PDF" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors flex items-center gap-1.5 min-h-[36px]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z"/></svg>
+          <span class="hidden md:inline">PDF</span>
+        </button>
+        <button id="btn-fullscreen" type="button" title="เปิด/ออกโหมดเต็มจอ (ปุ่ม F)" class="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>
+        </button>
+        <button id="btn-theme" type="button" title="สลับโหมดสว่าง / มืด" class="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors min-h-[36px] min-w-[36px] flex items-center justify-center">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- พื้นที่หลักของแอปพลิเคชัน -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+    <!-- ==================== โหมดที่ 1: สไลด์นำเสนอ 9 หน้า ==================== -->
+    <section id="slide-view" aria-label="โหมดสไลด์นำเสนอ">
+      <!-- แถบความคืบหน้าและชื่อสไลด์ -->
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
+          <span id="slide-counter" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/70">สไลด์ 1 / 9</span>
+          <span id="slide-label" class="truncate">หน้าปกและภารกิจ</span>
+        </div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:flex items-center gap-1.5">
+          <span>ใช้ปุ่มลูกศร</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-[10px]">←</kbd>
+          <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-[10px]">→</kbd>
+          <span>หรือปัดซ้าย-ขวา</span>
+        </div>
+      </div>
+
+      <!-- เส้น Progress Bar -->
+      <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-4">
+        <div id="slide-progress" class="h-full bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full bar-grow" style="width: 11.1%;"></div>
+      </div>
+
+      <!-- เวทีแสดงสไลด์ปัจจุบัน (รองรับการปัดซ้าย-ขวา) -->
+      <div id="slide-stage" class="relative overflow-hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xl shadow-slate-200/60 dark:shadow-none min-h-[520px] sm:min-h-[560px] p-4 sm:p-8 flex flex-col justify-between">
+        <div class="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-500"></div>
+        <div id="slide-content" class="flex-1 pt-1"></div>
+      </div>
+
+      <!-- ปุ่มควบคุมสไลด์ด้านล่าง -->
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <button id="btn-prev-slide" type="button" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-sm flex items-center gap-2 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span>ก่อนหน้า</span>
+        </button>
+
+        <!-- จุดนำทางแต่ละสไลด์ -->
+        <div id="slide-dots" class="flex items-center gap-1.5 flex-wrap justify-center"></div>
+
+        <button id="btn-next-slide" type="button" class="px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm flex items-center gap-2 shadow-sm shadow-blue-600/20 disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px]">
+          <span>ถัดไป</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== โหมดที่ 2: รายงานเอกสารเต็ม (พร้อมพิมพ์/PDF) ==================== -->
+    <section id="report-view" class="hidden space-y-6" aria-label="โหมดรายงานเอกสารเต็ม"></section>
+
+  </main>
+
+  <!-- โมดัลแสดงรายละเอียดคะแนนและลิงก์อ้างอิงรายรุ่น -->
+  <div id="detail-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto nice-scroll p-5 sm:p-6 slide-enter">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <span id="modal-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 mb-1.5"></span>
+          <h3 id="modal-title" class="text-xl font-extrabold tracking-tight"></h3>
+        </div>
+        <button id="btn-close-modal" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 min-h-[40px] min-w-[40px] flex items-center justify-center" aria-label="ปิดหน้าต่าง">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- กล่องแจ้งเตือนขนาดเล็ก (Toast Notification แทน alert()) -->
+  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-xl text-xs sm:text-sm font-semibold">
+    <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span id="toast-text">ดำเนินการเรียบร้อย</span>
+  </div>
+
+  <!-- ส่วนสคริปต์ข้อมูล การคำนวณ กราฟ และระบบโต้ตอบ (ทำงานได้ 100% แบบออฟไลน์) -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. ชุดข้อมูลหลัก (Single Source of Truth) — iPhone 13–17 ตัวเปิดตัวเริ่มต้น
+      // =========================================================================
+      const BUDGET_LIMIT = 35000;
+
+      const MODELS = [
+        {
+          id: 'iphone-13',
+          name: 'iPhone 13',
+          short: '13',
+          year: 2021,
+          launchDate: 'ก.ย. 2021',
+          price: 29900,
+          storageGB: 128,
+          chip: 'A15 Bionic',
+          coresText: '6 / 4 คอร์',
+          cpuCores: 6,
+          gpuCores: 4,
+          nodeNm: 5,
+          nodeLabel: '5 nm',
+          ramGB: 4,
+          osLaunch: 'iOS 15',
+          osSupportEst: '~2027–2028',
+          osYearsLeft: '1–2 ปี',
+          screen: '6.1" 60Hz (รอยบาก)',
+          camera: '12+12MP / 12MP',
+          battery: '3,227 mAh (19 ชม.)',
+          batteryMah: 3227,
+          videoHrs: 19,
+          color: '#64748b',
+          scores: {
+            chipVer: 5,
+            chipCore: 6,
+            chipNm: 3,
+            ram: 7,
+            storage: 8,
+            price: 8,
+            os: 8,
+            hw: 10
+          },
+          links: {
+            apple: 'https://support.apple.com/th-th/111872',
+            price: 'https://www.thaimobilecenter.com/content/iphone-13.asp',
+            ramBat: 'https://www.devicespecifications.com/en/model/4f335749',
+            chip: 'https://en.wikipedia.org/wiki/Apple_A15'
+          },
+          note: 'ชิป A15 (4-core GPU) ขนาด 5nm และ RAM 4GB อัปเดต OS ใหญ่เหลือน้อยสุด'
+        },
+        {
+          id: 'iphone-14',
+          name: 'iPhone 14',
+          short: '14',
+          year: 2022,
+          launchDate: 'ก.ย. 2022',
+          price: 32900,
+          storageGB: 128,
+          chip: 'A15 Bionic',
+          coresText: '6 / 5 คอร์',
+          cpuCores: 6,
+          gpuCores: 5,
+          nodeNm: 5,
+          nodeLabel: '5 nm',
+          ramGB: 6,
+          osLaunch: 'iOS 16',
+          osSupportEst: '~2028–2029',
+          osYearsLeft: '2–3 ปี',
+          screen: '6.1" 60Hz (รอยบาก)',
+          camera: '12+12MP / 12MP',
+          battery: '3,279 mAh (20 ชม.)',
+          batteryMah: 3279,
+          videoHrs: 20,
+          color: '#3b82f6',
+          scores: {
+            chipVer: 5,
+            chipCore: 8,
+            chipNm: 3,
+            ram: 11,
+            storage: 8,
+            price: 4,
+            os: 11,
+            hw: 11
+          },
+          links: {
+            apple: 'https://support.apple.com/th-th/111850',
+            price: 'https://www.thaimobilecenter.com/content/iphone-14-thai-price.asp',
+            ramBat: 'https://www.devicespecifications.com/en/model-thickness/e9fc5a77',
+            chip: 'https://en.wikipedia.org/wiki/Apple_A15'
+          },
+          note: 'เพิ่ม GPU เป็น 5 คอร์ และ RAM 6GB แต่ราคาเปิดตัวสูงขึ้นเป็น 32,900 บ.'
+        },
+        {
+          id: 'iphone-15',
+          name: 'iPhone 15',
+          short: '15',
+          year: 2023,
+          launchDate: 'ก.ย. 2023',
+          price: 32900,
+          storageGB: 128,
+          chip: 'A16 Bionic',
+          coresText: '6 / 5 คอร์',
+          cpuCores: 6,
+          gpuCores: 5,
+          nodeNm: 4,
+          nodeLabel: '4 nm',
+          ramGB: 6,
+          osLaunch: 'iOS 17',
+          osSupportEst: '~2029–2030',
+          osYearsLeft: '3–4 ปี',
+          screen: '6.1" 60Hz (Dynamic Island)',
+          camera: '48+12MP / 12MP',
+          battery: '3,349 mAh (20 ชม.)',
+          batteryMah: 3349,
+          videoHrs: 20,
+          color: '#06b6d4',
+          scores: {
+            chipVer: 7,
+            chipCore: 8,
+            chipNm: 5,
+            ram: 11,
+            storage: 8,
+            price: 4,
+            os: 14,
+            hw: 14
+          },
+          links: {
+            apple: 'https://support.apple.com/th-th/111831',
+            price: 'https://www.thaimobilecenter.com/content/iphone-15-launch-quick-takeaway.asp',
+            ramBat: 'https://www.devicespecifications.com/en/model/e48a5dad',
+            chip: 'https://en.wikipedia.org/wiki/Apple_A16'
+          },
+          note: 'ขยับเป็นชิป 4nm (A16) ได้ Dynamic Island และกล้องหลัก 48MP แต่ยัง 32,900 บ.'
+        },
+        {
+          id: 'iphone-16',
+          name: 'iPhone 16',
+          short: '16',
+          year: 2024,
+          launchDate: 'ก.ย. 2024',
+          price: 29900,
+          storageGB: 128,
+          chip: 'A18',
+          coresText: '6 / 5 คอร์',
+          cpuCores: 6,
+          gpuCores: 5,
+          nodeNm: 3,
+          nodeLabel: '3 nm',
+          ramGB: 8,
+          osLaunch: 'iOS 18',
+          osSupportEst: '~2030–2031',
+          osYearsLeft: '4–5 ปี',
+          screen: '6.1" 60Hz (Dynamic Island)',
+          camera: '48+12MP / 12MP (มาโคร)',
+          battery: '3,561 mAh (22 ชม.)',
+          batteryMah: 3561,
+          videoHrs: 22,
+          color: '#6366f1',
+          scores: {
+            chipVer: 9,
+            chipCore: 8,
+            chipNm: 7,
+            ram: 15,
+            storage: 8,
+            price: 8,
+            os: 17,
+            hw: 16
+          },
+          links: {
+            apple: 'https://support.apple.com/th-th/121029',
+            price: 'https://www.iphonemod.net/iphone-16-series-price-th.html',
+            ramBat: 'https://www.devicespecifications.com/en/model/33d160fe',
+            chip: 'https://en.wikipedia.org/wiki/Apple_A18'
+          },
+          note: 'จุดกระโดดสำคัญ: ขยับชิปเป็น 3nm (A18) + RAM 8GB และลดราคาเปิดตัวลงเหลือ 29,900 บ.'
+        },
+        {
+          id: 'iphone-17',
+          name: 'iPhone 17',
+          short: '17',
+          year: 2025,
+          launchDate: 'ก.ย. 2025',
+          price: 29900,
+          storageGB: 256,
+          chip: 'A19',
+          coresText: '6 / 5 คอร์',
+          cpuCores: 6,
+          gpuCores: 5,
+          nodeNm: 3,
+          nodeLabel: '3 nm',
+          ramGB: 8,
+          osLaunch: 'iOS 26',
+          osSupportEst: '~2031–2032',
+          osYearsLeft: '5–6 ปี',
+          screen: '6.3" 120Hz (Dynamic Island)',
+          camera: '48+48MP / 18MP',
+          battery: '3,692 mAh (30 ชม.)',
+          batteryMah: 3692,
+          videoHrs: 30,
+          color: '#10b981',
+          scores: {
+            chipVer: 10,
+            chipCore: 8,
+            chipNm: 7,
+            ram: 15,
+            storage: 12,
+            price: 8,
+            os: 20,
+            hw: 20
+          },
+          links: {
+            apple: 'https://support.apple.com/th-th/125089',
+            price: 'https://www.iphonemod.net/iphone-17-series-price.html',
+            ramBat: 'https://www.devicespecifications.com/en/model/8d2764af',
+            chip: 'https://en.wikipedia.org/wiki/Apple_A19',
+            osWiki: 'https://en.wikipedia.org/wiki/IPhone_17'
+          },
+          note: 'คุ้มสุดทุกด้าน: ราคา 29,900 บ. แต่ได้ 256GB จอ 120Hz กล้อง 48+48MP และอัปเดตยาวสุด'
+        }
+      ];
+
+      // คำนวณฟิลด์อนุพันธ์ทั้งหมดแบบไดนามิก (คะแนนรวม, เงินเหลือ, บาท/GB, บาท/คะแนน, อันดับ)
+      function computeMetrics(list) {
+        const enriched = list.map((m) => {
+          const s = m.scores;
+          const chipTotal = s.chipVer + s.chipCore + s.chipNm;
+          const capPriceTotal = s.storage + s.price;
+          const totalScore = chipTotal + s.ram + capPriceTotal + s.os + s.hw;
+          const remainingBudget = BUDGET_LIMIT - m.price;
+          const bahtPerGB = m.price / m.storageGB;
+          const bahtPerPoint = m.price / totalScore;
+          return {
+            ...m,
+            chipTotal,
+            ramTotal: s.ram,
+            capPriceTotal,
+            osTotal: s.os,
+            hwTotal: s.hw,
+            totalScore,
+            remainingBudget,
+            bahtPerGB,
+            bahtPerPoint
+          };
+        });
+
+        const sortedForRank = [...enriched].sort((a, b) => b.totalScore - a.totalScore);
+        return enriched.map((m) => ({
+          ...m,
+          rank: sortedForRank.findIndex((x) => x.id === m.id) + 1
+        }));
+      }
+
+      const DATA = computeMetrics(MODELS);
+
+      // ค่าสถิติรวมทั้ง 5 รุ่น
+      const STATS = {
+        avgPrice: DATA.reduce((acc, m) => acc + m.price, 0) / DATA.length,
+        maxPrice: Math.max(...DATA.map((m) => m.price)),
+        minPrice: Math.min(...DATA.map((m) => m.price)),
+        rangePrice: Math.max(...DATA.map((m) => m.price)) - Math.min(...DATA.map((m) => m.price))
+      };
+
+      // รายการแหล่งข้อมูลอ้างอิงจริง 21 รายการ
+      const SOURCES = [
+        { cat: 'apple', catLabel: 'Apple ทางการ', title: 'iPhone 13 — ข้อมูลทางเทคนิค', source: 'Apple Support (TH)', url: 'https://support.apple.com/th-th/111872' },
+        { cat: 'apple', catLabel: 'Apple ทางการ', title: 'iPhone 14 — ข้อมูลทางเทคนิค', source: 'Apple Support (TH)', url: 'https://support.apple.com/th-th/111850' },
+        { cat: 'apple', catLabel: 'Apple ทางการ', title: 'iPhone 15 — ข้อมูลทางเทคนิค', source: 'Apple Support (TH)', url: 'https://support.apple.com/th-th/111831' },
+        { cat: 'apple', catLabel: 'Apple ทางการ', title: 'iPhone 16 — ข้อมูลทางเทคนิค', source: 'Apple Support (TH)', url: 'https://support.apple.com/th-th/121029' },
+        { cat: 'apple', catLabel: 'Apple ทางการ', title: 'iPhone 17 — ข้อมูลทางเทคนิค', source: 'Apple Support (TH)', url: 'https://support.apple.com/th-th/125089' },
+        { cat: 'price', catLabel: 'ราคาเปิดตัวไทย', title: 'เปิดตัว iPhone 13 ราคาไทย (128GB = 29,900 บ.)', source: 'Thaimobilecenter', url: 'https://www.thaimobilecenter.com/content/iphone-13.asp' },
+        { cat: 'price', catLabel: 'ราคาเปิดตัวไทย', title: 'iPhone 14 สรุปราคาไทย (128GB = 32,900 บ.)', source: 'Thaimobilecenter', url: 'https://www.thaimobilecenter.com/content/iphone-14-thai-price.asp' },
+        { cat: 'price', catLabel: 'ราคาเปิดตัวไทย', title: 'สรุปเปิดตัว iPhone 15 ราคาไทย (128GB = 32,900 บ.)', source: 'Thaimobilecenter', url: 'https://www.thaimobilecenter.com/content/iphone-15-launch-quick-takeaway.asp' },
+        { cat: 'price', catLabel: 'ราคาเปิดตัวไทย', title: 'สรุปราคา iPhone 16 ในไทย (128GB = 29,900 บ.)', source: 'iPhoneMod (iMoD)', url: 'https://www.iphonemod.net/iphone-16-series-price-th.html' },
+        { cat: 'price', catLabel: 'ราคาเปิดตัวไทย', title: 'สรุปราคา iPhone 17 ในไทย (256GB = 29,900 บ.)', source: 'iPhoneMod (iMoD)', url: 'https://www.iphonemod.net/iphone-17-series-price.html' },
+        { cat: 'price', catLabel: 'ราคาเปิดตัวไทย', title: 'ย้อนรอยราคาเปิดตัว iPhone ทุกรุ่นในไทย', source: 'Finnomena', url: 'https://www.finnomena.com/z-admin/%E0%B8%A2%E0%B9%89%E0%B8%AD%E0%B8%99%E0%B8%A3%E0%B8%AD%E0%B8%A2%E0%B8%A3%E0%B8%B2%E0%B8%84%E0%B8%B2%E0%B9%80%E0%B8%9B%E0%B8%B4%E0%B8%94%E0%B8%95%E0%B8%B1%E0%B8%A7-iphone/' },
+        { cat: 'hw', catLabel: 'RAM & แบตเตอรี่', title: 'Apple iPhone 13 (4GB RAM / 3,227 mAh)', source: 'DeviceSpecifications', url: 'https://www.devicespecifications.com/en/model/4f335749' },
+        { cat: 'hw', catLabel: 'RAM & แบตเตอรี่', title: 'Apple iPhone 14 (6GB RAM / 3,279 mAh)', source: 'DeviceSpecifications', url: 'https://www.devicespecifications.com/en/model-thickness/e9fc5a77' },
+        { cat: 'hw', catLabel: 'RAM & แบตเตอรี่', title: 'Apple iPhone 15 (6GB RAM / 3,349 mAh)', source: 'DeviceSpecifications', url: 'https://www.devicespecifications.com/en/model/e48a5dad' },
+        { cat: 'hw', catLabel: 'RAM & แบตเตอรี่', title: 'Apple iPhone 16 (8GB RAM / 3,561 mAh)', source: 'DeviceSpecifications', url: 'https://www.devicespecifications.com/en/model/33d160fe' },
+        { cat: 'hw', catLabel: 'RAM & แบตเตอรี่', title: 'Apple iPhone 17 (8GB RAM / 3,692 mAh / iOS 26)', source: 'DeviceSpecifications', url: 'https://www.devicespecifications.com/en/model/8d2764af' },
+        { cat: 'chip', catLabel: 'ขนาดชิป & iOS', title: 'Apple A15 Bionic — 5 nm (TSMC N5P)', source: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Apple_A15' },
+        { cat: 'chip', catLabel: 'ขนาดชิป & iOS', title: 'Apple A16 Bionic — 4 nm (TSMC N4P)', source: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Apple_A16' },
+        { cat: 'chip', catLabel: 'ขนาดชิป & iOS', title: 'Apple A18 — 3 nm (TSMC N3E)', source: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Apple_A18' },
+        { cat: 'chip', catLabel: 'ขนาดชิป & iOS', title: 'Apple A19 — 3 nm (TSMC N3P)', source: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Apple_A19' },
+        { cat: 'chip', catLabel: 'ขนาดชิป & iOS', title: 'iPhone 17 — ระบบเปิดตัว iOS 26', source: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/IPhone_17' }
+      ];
+
+      // รายชื่อสมาชิกคณะผู้จัดทำ (ชั้น 3/3)
+      const MEMBERS = [
+        { no: 1, name: 'ญาณภัทร ชัยชนะ', room: '3/3', grad: 'from-blue-600 to-indigo-600' },
+        { no: 2, name: 'ธนดล โพธิ์วรรณา', room: '3/3', grad: 'from-indigo-600 to-violet-600' },
+        { no: 3, name: 'นวพรรษ แป๊ดแก้ว', room: '3/3', grad: 'from-cyan-600 to-blue-600' },
+        { no: 5, name: 'มนตร์พนา ยานะโส', room: '3/3', grad: 'from-violet-600 to-purple-600' },
+        { no: 6, name: 'วชิรวิทย์ ตาจุมปา', room: '3/3', grad: 'from-emerald-600 to-teal-600' }
+      ];
+
+      // เช็กลิสต์เกณฑ์การให้คะแนนใบงาน (รวม 5 คะแนน)
+      const RUBRIC_CHECKLIST = [
+        { no: 1, title: 'กำหนดหัวข้อและวัตถุประสงค์', pt: '1 คะแนน', detail: 'เปรียบเทียบ iPhone 13–17 ตัวเปิดตัวเริ่มต้น งบ ≤ 35,000 บ. พร้อมวัตถุประสงค์ชัดเจน' },
+        { no: 2, title: 'รวบรวมข้อมูลและระบุแหล่งที่มา', pt: '1 คะแนน', detail: 'ครบ 5 รุ่น จำแนกเป็นข้อมูลทุติยภูมิ พร้อมลิงก์จริง 21 แหล่งที่คลิกตรวจได้' },
+        { no: 3, title: 'จัดทำตารางข้อมูล', pt: '1 คะแนน', detail: 'แยกตารางข้อมูลดิบและตารางคำนวณคะแนน พร้อมปุ่มดาวน์โหลด CSV เปิดใน Sheets/Excel' },
+        { no: 4, title: 'ประมวลผลข้อมูล', pt: '1 คะแนน', detail: 'คำนวณคะแนนรวม, ค่าเฉลี่ย, สูงสุด–ต่ำสุด, อันดับ, บาท/GB, บาท/คะแนน, จัดเรียง และกรอง RAM' },
+        { no: 5, title: 'สรุปผลและการนำไปใช้', pt: '1 คะแนน', detail: 'รายงานสรุปครบประเด็น พร้อมข้อเสนอแนะเลือกซื้อจริงและสไลด์นำเสนอ 9 หน้า' }
+      ];
+
+      // หัวข้อสไลด์ทั้ง 9 หน้า
+      const SLIDE_META = [
+        { label: 'หน้าปกและภารกิจ' },
+        { label: 'วัตถุประสงค์ & เกณฑ์ให้คะแนน' },
+        { label: 'ตารางข้อมูลดิบ (5 รุ่น)' },
+        { label: 'กราฟความคุ้มค่า (บาท/GB & บาท/คะแนน)' },
+        { label: 'กราฟแท่งซ้อนคะแนนรวม (100 คะแนน)' },
+        { label: 'ตารางคำนวณคะแนน & สถิติสรุป' },
+        { label: 'สรุปผล & การตัดสินใจเลือกซื้อ' },
+        { label: 'แหล่งอ้างอิง & เช็กลิสต์ใบงาน' },
+        { label: 'คณะผู้จัดทำ (ชั้น 3/3)' }
+      ];
+
+      // สถานะของแอปพลิเคชัน
+      const state = {
+        mode: 'slide',         // 'slide' หรือ 'report'
+        slideIndex: 0,         // 0 ถึง 8
+        ramFilter: 'all',      // 'all', '8', '6', '4'
+        sortBy: 'year',        // 'year', 'score', 'bpg', 'bpp', 'price'
+        chartMetric: 'bpg',    // 'bpg', 'bpp', 'budget'
+        sourceFilter: 'all',   // 'all', 'apple', 'price', 'hw', 'chip'
+        groupInfo: {
+          groupName: 'กลุ่ม Data Detective',
+          members: '5 คน (เลขที่ 1, 2, 3, 5, 6)',
+          room: 'ชั้น 3/3'
+        }
+      };
+
+      // โหลดธีมที่บันทึกไว้ใน localStorage อย่างปลอดภัย
+      try {
+        const savedTheme = localStorage.getItem('dd_iphone_theme_v1');
+        if (savedTheme === 'dark') document.documentElement.classList.add('dark');
+      } catch (err) {
+        console.warn('ไม่สามารถอ่าน localStorage ได้:', err);
+      }
+
+      // ฟังก์ชันจัดรูปแบบตัวเลขและเงินบาท
+      const fmtInt = (n) => Math.round(n).toLocaleString('th-TH');
+      const fmtDec = (n) => n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      // ฟังก์ชันแสดง Toast แจ้งเตือน (แทนการใช้ alert())
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const txt = document.getElementById('toast-text');
+        if (!el || !txt) return;
+        txt.textContent = msg;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }, 2600);
+      }
+
+      // ฟังก์ชันคัดลอกข้อความลงคลิปบอร์ด (ใช้ document.execCommand('copy') เพื่อรองรับ iFrame)
+      function copyText(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg || 'คัดลอกแล้ว');
+        } catch (err) {
+          console.error('Copy error:', err);
+          showToast('คัดลอกไม่สำเร็จ กรุณาคลุมข้อความแล้วกด Ctrl+C');
+        }
+      }
+
+      // ฟังก์ชันกรองและเรียงลำดับข้อมูลตามตัวควบคุมของผู้ใช้
+      function getFilteredData() {
+        let rows = [...DATA];
+        if (state.ramFilter !== 'all') {
+          rows = rows.filter((m) => String(m.ramGB) === state.ramFilter);
+        }
+        switch (state.sortBy) {
+          case 'score': rows.sort((a, b) => b.totalScore - a.totalScore); break;
+          case 'bpg': rows.sort((a, b) => a.bahtPerGB - b.bahtPerGB); break;
+          case 'bpp': rows.sort((a, b) => a.bahtPerPoint - b.bahtPerPoint); break;
+          case 'price': rows.sort((a, b) => a.price - b.price || b.totalScore - a.totalScore); break;
+          default: rows.sort((a, b) => a.year - b.year);
+        }
+        return rows;
+      }
+
+      // ฟังก์ชันสร้างข้อความ CSV (มี BOM UTF-8 ให้ Excel อ่านภาษาไทยถูกต้อง)
+      function buildCSV() {
+        const headers = [
+          'รุ่น', 'ปีเปิดตัว', 'ชิป(เวอร์ชั่น)', 'คอร์(CPU/GPU)', 'ขนาดชิป', 'RAM(GB)', 'iOS เปิดตัว', 'คาดอัปเดต OS ใหญ่',
+          'คะแนนชิป(/25)', 'คะแนนRAM(/15)', 'คะแนนความจุและราคา(/20)', 'คะแนนซอฟต์แวร์(/20)', 'คะแนนจอ/กล้อง/แบต(/20)',
+          'คะแนนรวม(/100)', 'ราคาเปิดตัว(บาท)', 'ความจุ(GB)', 'เงินเหลืองบ35000(บาท)', 'บาท/GB', 'บาท/คะแนน', 'อันดับ',
+          'ลิงก์สเปก Apple', 'ลิงก์ราคาเปิดตัว'
+        ];
+        const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+        const lines = [headers.map(esc).join(',')];
+        DATA.forEach((m) => {
+          lines.push([
+            m.name, m.year, m.chip, m.coresText, m.nodeLabel, m.ramGB, m.osLaunch, `${m.osSupportEst} (เหลือ ${m.osYearsLeft})`,
+            m.chipTotal, m.ramTotal, m.capPriceTotal, m.osTotal, m.hwTotal,
+            m.totalScore, m.price, m.storageGB, m.remainingBudget, m.bahtPerGB.toFixed(2), m.bahtPerPoint.toFixed(2), m.rank,
+            m.links.apple, m.links.price
+          ].map(esc).join(','));
+        });
+        lines.push('');
+        lines.push(['สรุปสถิติ', '', '', '', '', '', '', '', '', '', '', '', '', 'ราคาเฉลี่ย', STATS.avgPrice, 'สูงสุด', STATS.maxPrice, 'ต่ำสุด', STATS.minPrice, 'ส่วนต่าง', STATS.rangePrice, ''].map(esc).join(','));
+        return '\uFEFF' + lines.join('\r\n');
+      }
+
+      // ฟังก์ชันดาวน์โหลดไฟล์ CSV
+      function downloadCSV() {
+        try {
+          const blob = new Blob([buildCSV()], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'iphone_13_17_data_detective.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('ดาวน์โหลดไฟล์ CSV สำเร็จ เปิดใน Excel/Sheets ได้เลย');
+        } catch (err) {
+          console.error('Download CSV error:', err);
+          showToast('ไม่สามารถดาวน์โหลดอัตโนมัติได้ ลองใช้ปุ่มคัดลอก CSV');
+        }
+      }
+
+      // =========================================================================
+      // 2. คอมโพเนนต์ช่วยสร้างตาราง กราฟ แหล่งข้อมูล และรายชื่อสมาชิก
+      // =========================================================================
+
+      // แถบกรองตามขนาด RAM และเลือกวิธีเรียงลำดับข้อมูล (ใช้ prefix เพื่อกัน ID ซ้ำ)
+      function renderFilterBar(prefix) {
+        const filteredCount = getFilteredData().length;
+        const ramOptions = [
+          { val: 'all', label: 'ทั้งหมด' },
+          { val: '8', label: 'RAM 8GB' },
+          { val: '6', label: 'RAM 6GB' },
+          { val: '4', label: 'RAM 4GB' }
+        ];
+        const sortId = `sort-${prefix}`;
+
+        return `
+          <div class="no-print flex flex-wrap items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mr-1">กรอง RAM:</span>
+              ${ramOptions.map((opt) => {
+                const active = state.ramFilter === opt.val;
+                return `
+                  <button type="button" data-ram-filter="${opt.val}" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all min-h-[34px] ${
+                    active
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500'
+                  }">${opt.label}</button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">แสดง ${filteredCount}/${DATA.length} รุ่น</span>
+              <label for="${sortId}" class="sr-only">เรียงลำดับข้อมูล</label>
+              <select id="${sortId}" data-sort-select class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[34px]">
+                <option value="year" ${state.sortBy === 'year' ? 'selected' : ''}>เรียง: ปีเปิดตัว (เก่า → ใหม่)</option>
+                <option value="score" ${state.sortBy === 'score' ? 'selected' : ''}>เรียง: คะแนนรวม (มาก → น้อย)</option>
+                <option value="bpg" ${state.sortBy === 'bpg' ? 'selected' : ''}>เรียง: บาท/GB (คุ้มสุดก่อน)</option>
+                <option value="bpp" ${state.sortBy === 'bpp' ? 'selected' : ''}>เรียง: บาท/คะแนน (คุ้มสุดก่อน)</option>
+                <option value="price" ${state.sortBy === 'price' ? 'selected' : ''}>เรียง: ราคาเปิดตัว (ต่ำ → สูง)</option>
+              </select>
+            </div>
+          </div>
+        `;
+      }
+
+      // ตารางข้อมูลดิบ (ตัวเปิดตัวเริ่มต้นทั้ง 5 รุ่น)
+      function renderRawTable(rows) {
+        if (!rows.length) {
+          return `<div class="p-6 text-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-500">ไม่พบข้อมูลที่ตรงกับตัวกรอง</div>`;
+        }
+
+        return `
+          <div class="overflow-x-auto nice-scroll rounded-2xl border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-left border-collapse text-xs min-w-[820px]">
+              <thead>
+                <tr class="bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700">
+                  <th class="p-3 font-extrabold whitespace-nowrap">รุ่น / เปิดตัว</th>
+                  <th class="p-3 font-extrabold whitespace-nowrap text-right">ราคาเปิดตัว</th>
+                  <th class="p-3 font-extrabold whitespace-nowrap text-center">ความจุ</th>
+                  <th class="p-3 font-extrabold whitespace-nowrap">ชิป (คอร์ / ขนาด)</th>
+                  <th class="p-3 font-extrabold whitespace-nowrap text-center">RAM</th>
+                  <th class="p-3 font-extrabold whitespace-nowrap">iOS &amp; คาดอัปเดต*</th>
+                  <th class="p-3 font-extrabold whitespace-nowrap">จอ / กล้อง / แบต</th>
+                  <th class="p-3 font-extrabold whitespace-nowrap">ลิงก์แหล่งข้อมูล</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+                ${rows.map((m) => `
+                  <tr class="hover:bg-blue-50/40 dark:hover:bg-slate-800/60 transition-colors ${m.rank === 1 ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : ''}">
+                    <td class="p-3 align-top">
+                      <button type="button" data-open-model="${m.id}" class="text-left group">
+                        <div class="font-extrabold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center gap-1.5 whitespace-nowrap">
+                          <span>${m.name}</span>
+                          ${m.rank === 1 ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[9px] font-bold">อันดับ 1</span>' : ''}
+                        </div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">${m.launchDate}</div>
+                      </button>
+                    </td>
+                    <td class="p-3 align-top text-right font-bold whitespace-nowrap">${fmtInt(m.price)} บ.</td>
+                    <td class="p-3 align-top text-center whitespace-nowrap">
+                      <span class="px-2 py-0.5 rounded-lg font-bold ${m.storageGB === 256 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}">${m.storageGB}GB</span>
+                    </td>
+                    <td class="p-3 align-top whitespace-nowrap">
+                      <div class="font-bold text-slate-800 dark:text-slate-100">${m.chip}</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400">${m.coresText} • <span class="font-semibold text-blue-600 dark:text-blue-400">${m.nodeLabel}</span></div>
+                    </td>
+                    <td class="p-3 align-top text-center whitespace-nowrap">
+                      <span class="px-2 py-0.5 rounded-lg font-bold ${m.ramGB === 8 ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}">${m.ramGB}GB</span>
+                    </td>
+                    <td class="p-3 align-top whitespace-nowrap">
+                      <div class="font-semibold">${m.osLaunch}</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400">${m.osSupportEst} (เหลือ ${m.osYearsLeft})</div>
+                    </td>
+                    <td class="p-3 align-top">
+                      <div class="font-semibold whitespace-nowrap">${m.screen}</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${m.camera}</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${m.battery}</div>
+                    </td>
+                    <td class="p-3 align-top">
+                      <div class="flex flex-wrap gap-1 min-w-[140px]">
+                        <a href="${m.links.apple}" target="_blank" rel="noopener noreferrer" class="print-link px-2 py-0.5 rounded-md bg-slate-100 hover:bg-blue-100 dark:bg-slate-800 dark:hover:bg-blue-950 text-[10px] font-semibold text-blue-700 dark:text-blue-300">Apple ↗</a>
+                        <a href="${m.links.price}" target="_blank" rel="noopener noreferrer" class="print-link px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">ราคา ↗</a>
+                        <a href="${m.links.ramBat}" target="_blank" rel="noopener noreferrer" class="print-link px-2 py-0.5 rounded-md bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/60 text-[10px] font-semibold text-violet-700 dark:text-violet-300">RAM ↗</a>
+                        <a href="${m.links.chip}" target="_blank" rel="noopener noreferrer" class="print-link px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 text-[10px] font-semibold text-amber-700 dark:text-amber-300">ชิป ↗</a>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">*ระยะเวลาอัปเดต OS ใหญ่ประเมินจากรอบปกติของ Apple (~6–7 ปี) นับจากปี 2026 — คลิกชื่อรุ่นเพื่อเปิดดูรายละเอียดคะแนนย่อย</p>
+        `;
+      }
+
+      // ตารางคำนวณคะแนนเต็ม 100 และตัวชี้วัดความคุ้มค่าในงบ 35,000 บาท
+      function renderScoreTable(rows) {
+        if (!rows.length) {
+          return `<div class="p-6 text-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-500">ไม่พบข้อมูลที่ตรงกับตัวกรอง</div>`;
+        }
+
+        return `
+          <div class="overflow-x-auto nice-scroll rounded-2xl border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-center border-collapse text-xs min-w-[820px]">
+              <thead>
+                <tr class="bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700">
+                  <th class="p-2.5 text-left font-extrabold whitespace-nowrap">รุ่น</th>
+                  <th class="p-2.5 font-extrabold whitespace-nowrap">ชิป<br><span class="text-[10px] font-normal text-slate-500">/25</span></th>
+                  <th class="p-2.5 font-extrabold whitespace-nowrap">RAM<br><span class="text-[10px] font-normal text-slate-500">/15</span></th>
+                  <th class="p-2.5 font-extrabold whitespace-nowrap">ความจุ&amp;ราคา<br><span class="text-[10px] font-normal text-slate-500">/20</span></th>
+                  <th class="p-2.5 font-extrabold whitespace-nowrap">ซอฟต์แวร์<br><span class="text-[10px] font-normal text-slate-500">/20</span></th>
+                  <th class="p-2.5 font-extrabold whitespace-nowrap">จอ/กล้อง/แบต<br><span class="text-[10px] font-normal text-slate-500">/20</span></th>
+                  <th class="p-2.5 font-extrabold whitespace-nowrap bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300">รวม<br><span class="text-[10px] font-normal">/100</span></th>
+                  <th class="p-2.5 font-extrabold whitespace-nowrap text-right">ราคาเปิดตัว</th>
+                  <th class="p-2.5 font-extrabold whitespace-nowrap">ความจุ</th>
+                  <th class="p-2.5 font-extrabold whitespace-nowrap text-right">เหลืองบ 35k</th>
+                  <th class="p-2.5 font-extrabold whitespace-nowrap text-right">บาท/GB</th>
+                  <th class="p-2.5 font-extrabold whitespace-nowrap text-right">บาท/คะแนน</th>
+                  <th class="p-2.5 font-extrabold whitespace-nowrap">อันดับ</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+                ${rows.map((m) => `
+                  <tr class="hover:bg-blue-50/40 dark:hover:bg-slate-800/60 transition-colors ${m.rank === 1 ? 'bg-emerald-50/50 dark:bg-emerald-950/25' : ''}">
+                    <td class="p-2.5 text-left whitespace-nowrap">
+                      <button type="button" data-open-model="${m.id}" class="font-extrabold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400">${m.name}</button>
+                    </td>
+                    <td class="p-2.5">
+                      <div class="font-bold">${m.chipTotal}</div>
+                      <div class="text-[10px] text-slate-400">${m.scores.chipVer}+${m.scores.chipCore}+${m.scores.chipNm}</div>
+                    </td>
+                    <td class="p-2.5 font-bold">${m.ramTotal}</td>
+                    <td class="p-2.5">
+                      <div class="font-bold">${m.capPriceTotal}</div>
+                      <div class="text-[10px] text-slate-400">${m.scores.storage}+${m.scores.price}</div>
+                    </td>
+                    <td class="p-2.5 font-bold">${m.osTotal}</td>
+                    <td class="p-2.5 font-bold">${m.hwTotal}</td>
+                    <td class="p-2.5 bg-blue-50/40 dark:bg-blue-950/20 font-extrabold text-sm ${m.rank === 1 ? 'text-emerald-700 dark:text-emerald-300' : 'text-blue-700 dark:text-blue-300'}">${m.totalScore}</td>
+                    <td class="p-2.5 text-right whitespace-nowrap">${fmtInt(m.price)} บ.</td>
+                    <td class="p-2.5 whitespace-nowrap">${m.storageGB}GB</td>
+                    <td class="p-2.5 text-right font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">${fmtInt(m.remainingBudget)} บ.</td>
+                    <td class="p-2.5 text-right font-semibold whitespace-nowrap ${m.storageGB === 256 ? 'text-emerald-700 dark:text-emerald-300' : ''}">${fmtDec(m.bahtPerGB)}</td>
+                    <td class="p-2.5 text-right font-semibold whitespace-nowrap ${m.rank === 1 ? 'text-emerald-700 dark:text-emerald-300' : ''}">${fmtDec(m.bahtPerPoint)}</td>
+                    <td class="p-2.5 whitespace-nowrap">
+                      <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-extrabold ${
+                        m.rank === 1
+                          ? 'bg-emerald-600 text-white'
+                          : m.rank === 2
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                      }">${m.rank}</span>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // การ์ดสรุปสถิติสำคัญ 4 ช่อง (แทนกล่องสูตรเดิม)
+      function renderStatSummaryTiles() {
+        return `
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/35 border border-blue-200/80 dark:border-blue-800/70">
+              <div class="text-[11px] font-bold text-blue-700 dark:text-blue-300">ราคาเฉลี่ยเปิดตัว</div>
+              <div class="text-lg sm:text-xl font-extrabold mt-0.5 text-slate-900 dark:text-white">${fmtInt(STATS.avgPrice)} บ.</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">จากตัวเริ่มต้นทั้ง 5 รุ่น</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/80 dark:border-indigo-800/70">
+              <div class="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">ช่วงราคาเปิดตัว</div>
+              <div class="text-base sm:text-lg font-extrabold mt-0.5 text-slate-900 dark:text-white">${fmtInt(STATS.minPrice)}–${fmtInt(STATS.maxPrice)}</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">ต่ำกว้างบ 35,000 บ. ทุกรุ่น</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/70">
+              <div class="text-[11px] font-bold text-amber-700 dark:text-amber-300">ส่วนต่างสูงสุด–ต่ำสุด</div>
+              <div class="text-lg sm:text-xl font-extrabold mt-0.5 text-slate-900 dark:text-white">${fmtInt(STATS.rangePrice)} บ.</div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400">32,900 ลบ 29,900 บ.</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200/80 dark:border-emerald-800/70">
+              <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">ความจุคุ้มสุด</div>
+              <div class="text-lg sm:text-xl font-extrabold mt-0.5 text-emerald-700 dark:text-emerald-300">116.80 บ./GB</div>
+              <div class="text-[10px] text-emerald-700/80 dark:text-emerald-300/80">iPhone 17 (256GB • 29,900 บ.)</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // กราฟแท่งแนวนอนเปรียบเทียบความคุ้มค่า (บาท/GB, บาท/คะแนน หรือเงินเหลืองบ 35k)
+      function renderMetricChart(rows, metric) {
+        if (!rows.length) {
+          return `<div class="p-6 text-center text-sm text-slate-500">ไม่พบข้อมูลที่ตรงกับตัวกรอง</div>`;
+        }
+
+        const cfgMap = {
+          bpg: {
+            title: 'ราคาต่อความจุ 1 GB (ยิ่งน้อยยิ่งคุ้ม)',
+            unit: 'บ./GB',
+            better: 'low',
+            getVal: (m) => m.bahtPerGB,
+            fmt: (v) => `${fmtDec(v)} บ./GB`
+          },
+          bpp: {
+            title: 'ราคาต่อ 1 คะแนนรวม (ยิ่งน้อยยิ่งคุ้ม)',
+            unit: 'บ./คะแนน',
+            better: 'low',
+            getVal: (m) => m.bahtPerPoint,
+            fmt: (v) => `${fmtDec(v)} บ./คะแนน`
+          },
+          budget: {
+            title: 'เงินทอนที่เหลือจากงบ 35,000 บาท (ยิ่งมากยิ่งดี)',
+            unit: 'บาท',
+            better: 'high',
+            getVal: (m) => m.remainingBudget,
+            fmt: (v) => `เหลือ ${fmtInt(v)} บ.`
+          }
+        };
+
+        const cfg = cfgMap[metric] || cfgMap.bpg;
+        const vals = rows.map(cfg.getVal);
+        const maxVal = Math.max(...vals, 1);
+        const bestVal = cfg.better === 'low' ? Math.min(...vals) : Math.max(...vals);
+
+        return `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${cfg.title}</h3>
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">คลิกแท่งเพื่อดูรายละเอียด</span>
+            </div>
+            <div class="space-y-3">
+              ${rows.map((m) => {
+                const v = cfg.getVal(m);
+                const pct = Math.max(8, (v / maxVal) * 100);
+                const isBest = Math.abs(v - bestVal) < 0.001;
+                return `
+                  <button type="button" data-open-model="${m.id}" class="w-full text-left group focus:outline-none">
+                    <div class="flex items-center justify-between text-xs mb-1 gap-2">
+                      <span class="font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center gap-1.5">
+                        <span>${m.name}</span>
+                        <span class="text-[10px] font-normal text-slate-500 dark:text-slate-400">(${m.storageGB}GB • ${fmtInt(m.price)} บ.)</span>
+                        ${isBest ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 text-[10px] font-bold">${cfg.better === 'low' ? 'คุ้มสุด' : 'เหลือมากสุด'}</span>` : ''}
+                      </span>
+                      <span class="font-extrabold whitespace-nowrap ${isBest ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-200'}">${cfg.fmt(v)}</span>
+                    </div>
+                    <div class="w-full h-7 rounded-xl bg-slate-200/70 dark:bg-slate-800 overflow-hidden p-0.5">
+                      <div class="h-full rounded-[10px] bar-grow flex items-center justify-end pr-2 text-[10px] font-bold text-white" style="width: ${pct.toFixed(1)}%; background-color: ${isBest ? '#10b981' : m.color};">
+                        ${pct > 25 ? fmtInt(m.price) + ' บ.' : ''}
+                      </div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // กราฟแท่งซ้อนคะแนนรวม 5 ด้าน (เต็ม 100 คะแนน)
+      function renderStackedScoreChart(rows) {
+        if (!rows.length) {
+          return `<div class="p-6 text-center text-sm text-slate-500">ไม่พบข้อมูลที่ตรงกับตัวกรอง</div>`;
+        }
+
+        const legend = [
+          { label: 'ชิป (/25)', cls: 'bg-blue-600' },
+          { label: 'RAM (/15)', cls: 'bg-violet-500' },
+          { label: 'ความจุ&ราคา (/20)', cls: 'bg-amber-500' },
+          { label: 'ซอฟต์แวร์ (/20)', cls: 'bg-cyan-500' },
+          { label: 'จอ/กล้อง/แบต (/20)', cls: 'bg-emerald-500' }
+        ];
+
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+              ${legend.map((item) => `
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm ${item.cls} inline-block"></span>
+                  <span>${item.label}</span>
+                </span>
+              `).join('')}
+            </div>
+
+            <div class="space-y-3">
+              ${rows.map((m) => `
+                <button type="button" data-open-model="${m.id}" class="w-full text-left group focus:outline-none">
+                  <div class="flex items-center justify-between text-xs mb-1 gap-2">
+                    <span class="font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center gap-1.5">
+                      <span>${m.name}</span>
+                      <span class="text-[10px] font-normal text-slate-500 dark:text-slate-400">อันดับ #${m.rank}</span>
+                    </span>
+                    <span class="font-extrabold ${m.rank === 1 ? 'text-emerald-700 dark:text-emerald-300' : 'text-blue-700 dark:text-blue-300'}">${m.totalScore} / 100</span>
+                  </div>
+                  <div class="w-full h-8 rounded-xl bg-slate-200/70 dark:bg-slate-800 overflow-hidden flex">
+                    <div class="bg-blue-600 h-full bar-grow flex items-center justify-center text-[10px] font-bold text-white border-r border-white/20" style="width:${m.chipTotal}%;" title="ชิป: ${m.chipTotal}/25">${m.chipTotal}</div>
+                    <div class="bg-violet-500 h-full bar-grow flex items-center justify-center text-[10px] font-bold text-white border-r border-white/20" style="width:${m.ramTotal}%;" title="RAM: ${m.ramTotal}/15">${m.ramTotal}</div>
+                    <div class="bg-amber-500 h-full bar-grow flex items-center justify-center text-[10px] font-bold text-white border-r border-white/20" style="width:${m.capPriceTotal}%;" title="ความจุ&ราคา: ${m.capPriceTotal}/20">${m.capPriceTotal}</div>
+                    <div class="bg-cyan-500 h-full bar-grow flex items-center justify-center text-[10px] font-bold text-white border-r border-white/20" style="width:${m.osTotal}%;" title="ซอฟต์แวร์: ${m.osTotal}/20">${m.osTotal}</div>
+                    <div class="bg-emerald-500 h-full bar-grow flex items-center justify-center text-[10px] font-bold text-white" style="width:${m.hwTotal}%;" title="จอ/กล้อง/แบต: ${m.hwTotal}/20">${m.hwTotal}</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // รายการแหล่งข้อมูลอ้างอิงจริง 21 ลิงก์ พร้อมตัวกรองแยกหมวด
+      function renderSourcesList(filter) {
+        const categories = [
+          { id: 'all', label: `ทั้งหมด (${SOURCES.length})` },
+          { id: 'apple', label: `Apple ทางการ (${SOURCES.filter((s) => s.cat === 'apple').length})` },
+          { id: 'price', label: `ราคาเปิดตัวไทย (${SOURCES.filter((s) => s.cat === 'price').length})` },
+          { id: 'hw', label: `RAM & แบต (${SOURCES.filter((s) => s.cat === 'hw').length})` },
+          { id: 'chip', label: `ชิป & iOS (${SOURCES.filter((s) => s.cat === 'chip').length})` }
+        ];
+        const filtered = filter === 'all' ? SOURCES : SOURCES.filter((s) => s.cat === filter);
+
+        const badgeStyles = {
+          apple: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+          price: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
+          hw: 'bg-violet-50 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300',
+          chip: 'bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'
+        };
+
+        return `
+          <div class="space-y-3">
+            <div class="no-print flex flex-wrap gap-1.5">
+              ${categories.map((c) => `
+                <button type="button" data-source-filter="${c.id}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition-all min-h-[32px] ${
+                  filter === c.id
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }">${c.label}</button>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              ${filtered.map((s) => `
+                <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="print-link flex flex-col justify-between gap-1.5 p-2.5 rounded-xl bg-slate-50/90 hover:bg-blue-50/60 dark:bg-slate-800/50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 transition-colors">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${badgeStyles[s.cat] || badgeStyles.apple}">${s.catLabel}</span>
+                    <span class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${s.source} ↗</span>
+                  </div>
+                  <div class="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-snug">${s.title}</div>
+                </a>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // แสดงการ์ดคณะผู้จัดทำสำหรับโหมดรายงาน/PDF
+      function renderMembersSection() {
+        return `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            ${MEMBERS.map((m) => `
+              <div class="member-card flex items-center lg:flex-col lg:text-center gap-3 p-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-2xl bg-gradient-to-br ${m.grad} text-white font-extrabold text-base flex items-center justify-center shadow-sm shrink-0">${m.no}</div>
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 leading-snug">${m.name}</div>
+                  <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">เลขที่ ${m.no} • ชั้น ${m.room}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 3. เนื้อหาแต่ละสไลด์ (1–9)
+      // =========================================================================
+      function getSlideHTML(idx) {
+        const rows = getFilteredData();
+
+        switch (idx) {
+          // สไลด์ 1: หน้าปก
+          case 0:
+            return `
+              <div class="h-full flex flex-col justify-between gap-6">
+                <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold">
+                  <span>กิจกรรม Data Detective: ภารกิจนักสืบข้อมูล</span>
+                </div>
+
+                <div class="space-y-4">
+                  <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
+                    เปรียบเทียบ <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-emerald-500">iPhone 13–17</span> รุ่นธรรมดา<br class="hidden sm:block"/> ในงบไม่เกิน 35,000 บาท
+                  </h1>
+                  <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl">
+                    วิเคราะห์จาก <strong>ตัวเปิดตัวเริ่มต้น</strong> ทุกรุ่น โดยเน้นความแรงชิป (เวอร์ชั่น / คอร์ / ขนาด nm), RAM, ความจุ, ซัพพอร์ตซอฟต์แวร์ และความคุ้มค่าต่อบาท
+                  </p>
+                </div>
+
+                <!-- สรุปตัวเลขสำคัญ 4 กล่อง -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                    <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">กลุ่มข้อมูล</div>
+                    <div class="text-xl sm:text-2xl font-extrabold mt-1">5 รุ่น</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">iPhone 13–17 (ข้อมูลทุติยภูมิ)</div>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                    <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">ราคาเฉลี่ยเปิดตัว</div>
+                    <div class="text-xl sm:text-2xl font-extrabold mt-1 text-blue-600 dark:text-blue-400">${fmtInt(STATS.avgPrice)} บ.</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">ต่ำสุด 29,900 – สูงสุด 32,900 บ.</div>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800">
+                    <div class="text-xs text-emerald-700 dark:text-emerald-300 font-semibold">อันดับ 1 รวมทุกด้าน</div>
+                    <div class="text-xl sm:text-2xl font-extrabold mt-1 text-emerald-700 dark:text-emerald-300">iPhone 17</div>
+                    <div class="text-[11px] text-emerald-700/80 dark:text-emerald-300/80">100 คะแนน • 116.80 บ./GB</div>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800">
+                    <div class="text-xs text-indigo-700 dark:text-indigo-300 font-semibold">แหล่งข้อมูลตรวจสอบแล้ว</div>
+                    <div class="text-xl sm:text-2xl font-extrabold mt-1 text-indigo-700 dark:text-indigo-300">21 ลิงก์</div>
+                    <div class="text-[11px] text-indigo-700/80 dark:text-indigo-300/80">Apple / ข่าวราคาไทย / Wiki</div>
+                  </div>
+                </div>
+
+                <!-- แถบข้อมูลกลุ่มและปุ่มข้ามไปดูรายชื่อสมาชิกหน้าสุดท้าย -->
+                <div class="p-4 rounded-2xl bg-gradient-to-r from-slate-50 via-blue-50/50 to-indigo-50/40 dark:from-slate-800/60 dark:via-slate-800/40 dark:to-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="flex -space-x-2 shrink-0">
+                      ${MEMBERS.map((m) => `<span class="w-8 h-8 rounded-full bg-gradient-to-br ${m.grad} text-white text-xs font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-slate-900 shadow-sm">${m.no}</span>`).join('')}
+                    </div>
+                    <div class="text-xs sm:text-sm">
+                      <div class="font-extrabold text-slate-900 dark:text-slate-100">${state.groupInfo.groupName} • ${state.groupInfo.room}</div>
+                      <div class="text-[11px] text-slate-600 dark:text-slate-400">สมาชิก ${state.groupInfo.members}</div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-goto-slide="7" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-600 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-sm transition-colors min-h-[36px]">
+                      แหล่งอ้างอิง (21)
+                    </button>
+                    <button type="button" data-goto-slide="8" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-colors flex items-center gap-1.5 min-h-[36px]">
+                      <span>หน้าคณะผู้จัดทำ</span>
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+
+          // สไลด์ 2: วัตถุประสงค์ & เกณฑ์การให้คะแนน
+          case 1:
+            return `
+              <div class="space-y-5">
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-extrabold">ส่วนที่ 1: วัตถุประสงค์ &amp; เกณฑ์การให้คะแนน (100 คะแนน)</h2>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">ประเภทข้อมูล: <strong class="text-blue-600 dark:text-blue-400">ข้อมูลทุติยภูมิ (Secondary Data)</strong> — รวบรวมจากเอกสารสเปกทางการของ Apple และข่าวราคาเปิดตัวในไทย</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div class="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/70">
+                    <div class="text-xs font-extrabold text-blue-700 dark:text-blue-300 mb-1">วัตถุประสงค์ที่ 1</div>
+                    <div class="text-sm font-semibold">เทียบสเปกหลักตัวเริ่มต้น</div>
+                    <div class="text-xs text-slate-600 dark:text-slate-300 mt-1">ชิป (เวอร์ชั่น/คอร์/nm), RAM, ความจุ และจอ/กล้อง/แบต</div>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200/80 dark:border-cyan-800/70">
+                    <div class="text-xs font-extrabold text-cyan-700 dark:text-cyan-300 mb-1">วัตถุประสงค์ที่ 2</div>
+                    <div class="text-sm font-semibold">ประเมินอายุซัพพอร์ตซอฟต์แวร์</div>
+                    <div class="text-xs text-slate-600 dark:text-slate-300 mt-1">เทียบ iOS เปิดตัวและปีที่คาดว่าได้รับอัปเดต OS ใหญ่ (~6–7 ปี)</div>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/70">
+                    <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 mb-1">วัตถุประสงค์ที่ 3</div>
+                    <div class="text-sm font-semibold">วัดความคุ้มค่าในงบ ≤ 35,000 บ.</div>
+                    <div class="text-xs text-slate-600 dark:text-slate-300 mt-1">คำนวณบาท/GB และบาท/คะแนน เพื่อช่วยตัดสินใจซื้อจริง</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                  <div class="p-3.5 rounded-2xl border-2 border-blue-500/40 bg-white dark:bg-slate-800/60">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-xs font-extrabold text-blue-600 dark:text-blue-400">1. ความแรงชิป</span>
+                      <span class="px-2 py-0.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold">25</span>
+                    </div>
+                    <ul class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+                      <li>• <strong>เวอร์ชั่น (10):</strong> A15=5, A16=7, A18=9, A19=10</li>
+                      <li>• <strong>คอร์ (8):</strong> 6+4=6, 6+5=8</li>
+                      <li>• <strong>ขนาด (7):</strong> 5nm=3, 4nm=5, 3nm=7</li>
+                    </ul>
+                  </div>
+                  <div class="p-3.5 rounded-2xl border-2 border-violet-500/40 bg-white dark:bg-slate-800/60">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-xs font-extrabold text-violet-600 dark:text-violet-400">2. RAM</span>
+                      <span class="px-2 py-0.5 rounded-lg bg-violet-600 text-white text-[11px] font-bold">15</span>
+                    </div>
+                    <ul class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+                      <li>• 4GB = 7 คะแนน</li>
+                      <li>• 6GB = 11 คะแนน</li>
+                      <li>• 8GB = 15 คะแนน</li>
+                    </ul>
+                  </div>
+                  <div class="p-3.5 rounded-2xl border-2 border-amber-500/40 bg-white dark:bg-slate-800/60">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-xs font-extrabold text-amber-600 dark:text-amber-400">3. ความจุ &amp; ราคา</span>
+                      <span class="px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[11px] font-bold">20</span>
+                    </div>
+                    <ul class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+                      <li>• <strong>ความจุ (12):</strong> 128GB=8, 256GB=12</li>
+                      <li>• <strong>ราคา (8):</strong> 32,900=4, 29,900=8</li>
+                    </ul>
+                  </div>
+                  <div class="p-3.5 rounded-2xl border-2 border-cyan-500/40 bg-white dark:bg-slate-800/60">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-xs font-extrabold text-cyan-600 dark:text-cyan-400">4. ซอฟต์แวร์</span>
+                      <span class="px-2 py-0.5 rounded-lg bg-cyan-600 text-white text-[11px] font-bold">20</span>
+                    </div>
+                    <ul class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+                      <li>• 1–2 ปี=8 | 2–3 ปี=11</li>
+                      <li>• 3–4 ปี=14 | 4–5 ปี=17</li>
+                      <li>• 5–6 ปี=20 คะแนน</li>
+                    </ul>
+                  </div>
+                  <div class="p-3.5 rounded-2xl border-2 border-emerald-500/40 bg-white dark:bg-slate-800/60">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">5. จอ/กล้อง/แบต</span>
+                      <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">20</span>
+                    </div>
+                    <ul class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+                      <li>• ให้ตามการอัปเกรดจริง</li>
+                      <li>• 13=10, 14=11, 15=14</li>
+                      <li>• 16=16, 17=20</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            `;
+
+          // สไลด์ 3: ตารางข้อมูลดิบ 5 รุ่น
+          case 2:
+            return `
+              <div class="space-y-4">
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-extrabold">ส่วนที่ 2: ตารางข้อมูลดิบ (ตัวเปิดตัวเริ่มต้น)</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">คลิกปุ่มลิงก์ใต้แต่ละรุ่นเพื่อเปิดหน้าแหล่งข้อมูลจริงได้ทันที</p>
+                </div>
+                ${renderFilterBar('s3')}
+                ${renderRawTable(rows)}
+              </div>
+            `;
+
+          // สไลด์ 4: กราฟความคุ้มค่า บาท/GB & บาท/คะแนน
+          case 3:
+            return `
+              <div class="space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold">กราฟวิเคราะห์ความคุ้มค่าในงบ ≤ 35,000 บาท</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">สลับดูได้ทั้ง บาท/GB, บาท/คะแนน และเงินทอนที่เหลือ</p>
+                  </div>
+                  <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                    <button type="button" data-chart-metric="bpg" class="px-2.5 py-1.5 rounded-lg transition-all ${state.chartMetric === 'bpg' ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">บาท / GB</button>
+                    <button type="button" data-chart-metric="bpp" class="px-2.5 py-1.5 rounded-lg transition-all ${state.chartMetric === 'bpp' ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">บาท / คะแนน</button>
+                    <button type="button" data-chart-metric="budget" class="px-2.5 py-1.5 rounded-lg transition-all ${state.chartMetric === 'budget' ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">เงินเหลือ</button>
+                  </div>
+                </div>
+                ${renderFilterBar('s4')}
+                <div class="p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
+                  ${renderMetricChart(rows, state.chartMetric)}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+                    <strong class="text-emerald-700 dark:text-emerald-300">iPhone 17 คุ้มสุด:</strong> จ่ายเพียง <strong>116.80 บ./GB</strong> (ถูกกว่ารุ่น 14/15 เกินครึ่ง) และ <strong>299.00 บ./คะแนน</strong>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
+                    <strong class="text-amber-700 dark:text-amber-300">จุดคุ้มค่าอันดับ 2:</strong> iPhone 16 ลดราคาเปิดตัวลง 3,000 บ. ทำให้ต้นทุนเหลือ <strong>339.77 บ./คะแนน</strong> (ลดจากรุ่น 15 ที่ 463.38 บ./คะแนน)
+                  </div>
+                </div>
+              </div>
+            `;
+
+          // สไลด์ 5: กราฟแท่งซ้อนคะแนนรวม 100 คะแนน
+          case 4:
+            return `
+              <div class="space-y-5">
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-extrabold">กราฟแท่งซ้อนคะแนนรวม 5 ด้าน (เต็ม 100 คะแนน)</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">คลิกที่แท่งของแต่ละรุ่นเพื่อดูคะแนนย่อยและแหล่งอ้างอิง</p>
+                </div>
+                ${renderFilterBar('s5')}
+                <div class="p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30">
+                  ${renderStackedScoreChart(rows)}
+                </div>
+                <div class="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm">
+                  <strong>ข้อสังเกตเด่น:</strong> จุดกระโดดใหญ่ที่สุดคือช่วง <strong class="text-indigo-700 dark:text-indigo-300">iPhone 15 → iPhone 16 (+17 คะแนน)</strong> จากชิป 3nm, RAM 8GB และราคาที่ถูกลง 3,000 บ. ต่อด้วย <strong>iPhone 17 (+12 คะแนน)</strong> จากความจุ 256GB และจอ 120Hz
+                </div>
+              </div>
+            `;
+
+          // สไลด์ 6: ตารางคำนวณคะแนน & สถิติสรุป (ไม่มีกล่องสูตรตามที่ต้องการ)
+          case 5:
+            return `
+              <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold">ตารางคำนวณคะแนน &amp; สรุปสถิติสำคัญ</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">ดาวน์โหลดหรือคัดลอกเป็น CSV เพื่อนำไปเปิดต่อใน Excel / Google Sheets ได้ทันที</p>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button id="btn-copy-csv" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 min-h-[34px]">
+                      คัดลอก CSV
+                    </button>
+                    <button type="button" data-trigger-download="csv" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm min-h-[34px]">
+                      ดาวน์โหลดไฟล์ CSV
+                    </button>
+                  </div>
+                </div>
+                ${renderFilterBar('s6')}
+                ${renderScoreTable(rows)}
+                ${renderStatSummaryTiles()}
+              </div>
+            `;
+
+          // สไลด์ 7: สรุปผล & การตัดสินใจเลือกซื้อ
+          case 6:
+            return `
+              <div class="space-y-5">
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-extrabold">สรุปผลการวิเคราะห์ &amp; แนวทางการตัดสินใจเลือกซื้อ</h2>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">เปรียบเทียบเฉพาะตัวเปิดตัวเริ่มต้นของ iPhone 13–17 ในงบประมาณไม่เกิน 35,000 บาท</p>
+                </div>
+
+                <!-- ประเด็นค้นพบสำคัญ 3 ข้อ -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div class="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/70 space-y-1.5">
+                    <div class="text-xs font-extrabold text-blue-700 dark:text-blue-300">1. ทุกรุ่นอยู่ในงบ 35,000 บ.</div>
+                    <div class="text-xl font-extrabold text-slate-900 dark:text-white">เฉลี่ย ${fmtInt(STATS.avgPrice)} บ.</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">ราคาเปิดตัวต่ำสุด 29,900 บ. (13, 16, 17) สูงสุด 32,900 บ. (14, 15) ส่วนต่างกัน 3,000 บ.</p>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/70 space-y-1.5">
+                    <div class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">2. จุดก้าวกระโดด (15 → 16)</div>
+                    <div class="text-xl font-extrabold text-indigo-700 dark:text-indigo-300">+17 คะแนน</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">iPhone 16 เปลี่ยนชิปเป็น 3nm (A18) + RAM 8GB แต่ราคาถูกลง 3,000 บ. เหลือ 339.77 บ./คะแนน</p>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 space-y-1.5">
+                    <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">3. คุ้มค่าที่สุดทุกมิติ</div>
+                    <div class="text-xl font-extrabold text-emerald-700 dark:text-emerald-300">iPhone 17 (100/100)</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300">ราคา 29,900 บ. เท่ารุ่น 13/16 แต่ได้ 256GB (116.80 บ./GB), จอ 120Hz, กล้อง 48+48MP และอัปเดตยาวสุด</p>
+                  </div>
+                </div>
+
+                <!-- คำแนะนำการเลือกซื้อตามสถานการณ์ -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div class="p-4 rounded-2xl bg-white dark:bg-slate-800/60 border-2 border-emerald-500/40 space-y-1.5">
+                    <div class="inline-block px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">แนะนำสูงสุด (เทียบราคาเปิดตัว)</div>
+                    <div class="text-base font-extrabold">เลือก iPhone 17 (256GB • 29,900 บ.)</div>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">คุ้มที่สุดทั้งสเปก ความจุ และอายุอัปเดต OS (~5–6 ปี) โดยมีต้นทุนเพียง <strong>299.00 บ./คะแนน</strong> และเหลือเงินทอนจากงบอีก 5,100 บ.</p>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-white dark:bg-slate-800/60 border-2 border-indigo-500/40 space-y-1.5">
+                    <div class="inline-block px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold">กรณีซื้อโปรโมชัน / มือสองปัจจุบัน</div>
+                    <div class="text-base font-extrabold">ตั้งเป้าขั้นต่ำที่ iPhone 16</div>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">ได้ชิป 3nm, RAM 8GB และอัปเดตยาวอีก ~4–5 ปี ส่วนรุ่น 13–15 (5nm/4nm, RAM 4–6GB) ควรซื้อต่อเมื่อราคาตลาดต่ำกว่าราคาเปิดตัวมากเท่านั้น</p>
+                  </div>
+                </div>
+
+                <!-- ข้อจำกัดของข้อมูล -->
+                <div class="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 text-xs text-slate-700 dark:text-slate-300">
+                  <strong>ข้อจำกัดของข้อมูล:</strong> ตัวเลขทั้งหมดอ้างอิง <strong>ราคาเปิดตัวทางการ</strong> เพื่อให้เปรียบเทียบมาตรฐานเดียวกัน ราคาตลาดจริงในปัจจุบันอาจแตกต่างตามโปรโมชันและร้านค้า ส่วนระยะเวลาอัปเดต iOS เป็นการประเมินจากสถิติรอบปกติของ Apple (~6–7 ปี)
+                </div>
+              </div>
+            `;
+
+          // สไลด์ 8: แหล่งข้อมูลอ้างอิงและเช็กลิสต์ใบงาน (แยกออกจากหน้าคณะผู้จัดทำ)
+          case 7:
+            return `
+              <div class="space-y-4">
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-extrabold">แหล่งอ้างอิง &amp; เช็กลิสต์ใบงาน</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">ลิงก์ทั้งหมดเปิดดูเอกสารต้นทางได้โดยตรง (ต้องเชื่อมต่ออินเทอร์เน็ตเมื่อกดเปิดลิงก์)</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                  ${RUBRIC_CHECKLIST.map((c) => `
+                    <div class="p-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70">
+                      <div class="flex items-center justify-between text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 mb-1">
+                        <span>เกณฑ์ ${c.no}</span>
+                        <span>✓ ${c.pt}</span>
+                      </div>
+                      <div class="text-xs font-bold text-slate-800 dark:text-slate-100">${c.title}</div>
+                      <div class="text-[10px] text-slate-600 dark:text-slate-400 mt-1 leading-snug">${c.detail}</div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <div>
+                  ${renderSourcesList(state.sourceFilter)}
+                </div>
+
+                <div class="flex justify-end pt-1">
+                  <button type="button" data-goto-slide="8" class="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/50 border border-blue-200 dark:border-blue-800 text-xs font-bold text-blue-700 dark:text-blue-300 transition-colors inline-flex items-center gap-1.5 min-h-[36px]">
+                    <span>ไปยังหน้าคณะผู้จัดทำ (สไลด์ 9)</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                  </button>
+                </div>
+              </div>
+            `;
+
+          // สไลด์ 9: หน้าคณะผู้จัดทำแยกต่างหาก (ชั้น 3/3)
+          case 8:
+            return `
+              <div class="min-h-[460px] flex flex-col justify-between gap-6">
+                <!-- ส่วนหัวหน้าปิดการนำเสนอ -->
+                <div class="text-center space-y-2.5 pt-2 sm:pt-4">
+                  <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-blue-50 to-emerald-50 dark:from-blue-950/70 dark:to-emerald-950/60 border border-blue-200/80 dark:border-blue-800/70 text-blue-700 dark:text-blue-300 text-xs font-bold">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-4a4 4 0 11-8 0 4 4 0 018 0zm6 4a3 3 0 100-6 3 3 0 000 6z"/></svg>
+                    <span>กิจกรรม Data Detective • ภารกิจนักสืบข้อมูล</span>
+                  </div>
+                  <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500">คณะผู้จัดทำ</span>
+                  </h2>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto">
+                    กลุ่ม <strong>Data Detective</strong> • นักเรียนชั้น <strong>3/3</strong> • สมาชิกทั้งหมด ${MEMBERS.length} คน
+                  </p>
+                  <div class="inline-block px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    หัวข้อ: เปรียบเทียบ iPhone 13–17 รุ่นธรรมดา (งบไม่เกิน 35,000 บาท)
+                  </div>
+                </div>
+
+                <!-- การ์ดรายชื่อสมาชิกทั้ง 5 คน -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 my-auto">
+                  ${MEMBERS.map((m) => `
+                    <div class="member-card relative overflow-hidden flex items-center lg:flex-col lg:text-center gap-3.5 lg:gap-3 p-4 lg:p-5 rounded-3xl bg-white dark:bg-slate-800/70 border border-slate-200/90 dark:border-slate-700/80 shadow-sm">
+                      <div class="pointer-events-none hidden lg:block absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${m.grad}"></div>
+                      <div class="w-12 h-12 lg:w-16 lg:h-16 rounded-2xl bg-gradient-to-br ${m.grad} text-white font-extrabold text-lg lg:text-2xl flex items-center justify-center shadow-md shrink-0 lg:mt-1">${m.no}</div>
+                      <div class="min-w-0 lg:space-y-1.5">
+                        <div class="text-sm lg:text-[15px] font-extrabold text-slate-900 dark:text-slate-100 leading-snug">${m.name}</div>
+                        <div class="inline-flex items-center gap-1.5 mt-1 lg:mt-0 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-900/80 border border-slate-200/70 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                          <span>เลขที่ ${m.no}</span>
+                          <span>•</span>
+                          <span>ชั้น ${m.room}</span>
+                        </div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <!-- ข้อความขอบคุณและปุ่มนำทางกลับ -->
+                <div class="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                  <div class="text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/70">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                    <span>ขอบคุณคุณครูและเพื่อน ๆ ทุกคนที่รับชมการนำเสนอครับ</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-goto-slide="7" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors min-h-[36px]">
+                      ← แหล่งอ้างอิง
+                    </button>
+                    <button type="button" data-goto-slide="0" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition-colors min-h-[36px]">
+                      กลับหน้าปก
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+
+          default:
+            return '';
+        }
+      }
+
+      // =========================================================================
+      // 4. เนื้อหาโหมดรายงานเอกสารเต็ม (พร้อมพิมพ์ 1-2 หน้า PDF)
+      // =========================================================================
+      function renderReportView() {
+        const rows = getFilteredData();
+        const reportEl = document.getElementById('report-view');
+        if (!reportEl) return;
+
+        reportEl.innerHTML = `
+          <!-- หัวกระดาษรายงาน -->
+          <div class="print-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 text-xs font-bold mb-2">รายงานกิจกรรม Data Detective: ภารกิจนักสืบข้อมูล</span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">เปรียบเทียบ iPhone 13–17 รุ่นธรรมดา (ตัวเปิดตัวเริ่มต้น) ในงบ ≤ 35,000 บาท</h1>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1"><strong>วัตถุประสงค์:</strong> เทียบสเปกหลัก (ชิป, RAM, ความจุ), อายุอัปเดตซอฟต์แวร์ และความคุ้มค่าต่อบาท เพื่อช่วยตัดสินใจเลือกซื้อ • <strong>ประเภทข้อมูล:</strong> ทุติยภูมิ</p>
+              </div>
+              <div class="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 min-w-[210px]">
+                <div><strong>กลุ่ม:</strong> ${state.groupInfo.groupName}</div>
+                <div><strong>ชั้น/ห้อง:</strong> ${state.groupInfo.room}</div>
+                <div><strong>สมาชิก:</strong> ${state.groupInfo.members}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 1: ตารางข้อมูลดิบ -->
+          <div class="print-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-3">
+            <h2 class="text-lg font-extrabold">ส่วนที่ 1: ตารางข้อมูลดิบ (ตัวเปิดตัวเริ่มต้น)</h2>
+            ${renderFilterBar('r1')}
+            ${renderRawTable(rows)}
+          </div>
+
+          <!-- ส่วนที่ 2: เกณฑ์ + ตารางคะแนน + สรุปสถิติ -->
+          <div class="print-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+            <h2 class="text-lg font-extrabold">ส่วนที่ 2: เกณฑ์การให้คะแนน (100 คะแนน) และตารางประมวลผล</h2>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <strong>ชิป (25):</strong> เวอร์ชั่น (A15=5, A16=7, A18=9, A19=10) + คอร์ CPU/GPU (6+4=6, 6+5=8) + ขนาดชิป (5nm=3, 4nm=5, 3nm=7) •
+              <strong>RAM (15):</strong> 4GB=7, 6GB=11, 8GB=15 •
+              <strong>ความจุ&amp;ราคา (20):</strong> ความจุ (128GB=8, 256GB=12) + ราคา (32,900=4, 29,900=8) •
+              <strong>ซอฟต์แวร์ (20):</strong> เหลือ 1–2 ปี=8, 2–3 ปี=11, 3–4 ปี=14, 4–5 ปี=17, 5–6 ปี=20 •
+              <strong>จอ/กล้อง/แบต (20):</strong> 13=10, 14=11, 15=14, 16=16, 17=20
+            </p>
+            ${renderScoreTable(rows)}
+            ${renderStatSummaryTiles()}
+          </div>
+
+          <!-- กราฟคู่ -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="print-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              ${renderMetricChart(rows, 'bpg')}
+            </div>
+            <div class="print-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              <h3 class="font-bold text-sm sm:text-base mb-3">คะแนนรวม 5 ด้าน (เต็ม 100 คะแนน)</h3>
+              ${renderStackedScoreChart(rows)}
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 3: รายงานสรุปผลการวิเคราะห์ -->
+          <div class="print-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-3">
+            <h2 class="text-lg font-extrabold">ส่วนที่ 3: รายงานสรุปผลการวิเคราะห์และแนวทางตัดสินใจ</h2>
+            <ul class="text-sm text-slate-700 dark:text-slate-300 space-y-2 list-disc pl-5">
+              <li><strong>ราคาเปิดตัวอยู่ในงบทั้งหมด:</strong> ค่าเฉลี่ยอยู่ที่ <strong>${fmtInt(STATS.avgPrice)} บาท</strong> (ต่ำสุด 29,900 บ. / สูงสุด 32,900 บ. / ส่วนต่าง 3,000 บ.)</li>
+              <li><strong>จุดกระโดดของความแรงและราคา (15 → 16):</strong> iPhone 16 ขยับชิปจาก 4nm เป็น <strong>3nm (A18)</strong> และเพิ่ม RAM เป็น <strong>8GB</strong> คะแนนพุ่งจาก 71 เป็น <strong>88 (+17 คะแนน)</strong> แต่เปิดตัวถูกลง 3,000 บ. ลดต้นทุนเหลือ <strong>339.77 บ./คะแนน</strong></li>
+              <li><strong>ความคุ้มค่าสูงสุด (iPhone 17):</strong> ได้ <strong>100/100 คะแนน</strong> (299.00 บ./คะแนน) เพราะจ่าย 29,900 บ. เท่ารุ่น 13/16 แต่ได้ความจุ <strong>256GB</strong> (<strong>116.80 บ./GB</strong> ถูกกว่าครึ่งหนึ่ง) พร้อมชิป A19, จอ 120Hz, กล้อง 48+48MP, แบต 30 ชม. และอัปเดต OS ยาวสุด (~5–6 ปี)</li>
+              <li><strong>รุ่นที่คุ้มน้อยสุดตามราคาเปิดตัว:</strong> iPhone 13 (55 คะแนน) และ iPhone 14 (61 คะแนน) ใช้ชิป 5nm ต้นทุนสูงถึง <strong>539–544 บ./คะแนน</strong></li>
+            </ul>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+                <strong class="text-emerald-700 dark:text-emerald-300">สรุปเลือกซื้อ (เทียบราคาเปิดตัว ≤ 35,000 บ.):</strong><br/>
+                เลือก <strong>iPhone 17 (256GB)</strong> จบสุดและคุ้มสุดทุกด้าน (299.00 บ./คะแนน, เหลือเงิน 5,100 บ.)
+              </div>
+              <div class="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800">
+                <strong class="text-indigo-700 dark:text-indigo-300">กรณีซื้อโปรโมชัน / มือสองปัจจุบัน:</strong><br/>
+                ตั้งเป้าขั้นต่ำที่ <strong>iPhone 16</strong> (ชิป 3nm, RAM 8GB, อัปเดตต่อ ~4–5 ปี) ส่วนรุ่น 13–15 ควรซื้อต่อเมื่อลดราคาลงมากเท่านั้น
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400"><strong>ข้อจำกัด:</strong> ใช้ราคาเปิดตัวทางการเพื่อคุมตัวแปรมาตรฐานเดียวกัน ราคาตลาดจริงแตกต่างตามโปรโมชัน และอายุอัปเดต OS เป็นค่าประมาณ (~6–7 ปี)</p>
+          </div>
+
+          <!-- ส่วนที่ 4: แหล่งที่มาและเช็กลิสต์ใบงาน -->
+          <div class="print-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+            <h2 class="text-lg font-extrabold">ส่วนที่ 4: แหล่งข้อมูลอ้างอิงจริง (21 ลิงก์) &amp; เช็กลิสต์ใบงาน</h2>
+            ${renderSourcesList(state.sourceFilter)}
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
+                ${RUBRIC_CHECKLIST.map((c) => `
+                  <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70">
+                    <div class="font-bold text-emerald-700 dark:text-emerald-300">✓ ${c.no}. ${c.title}</div>
+                    <div class="text-[11px] text-slate-600 dark:text-slate-400">${c.pt}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 5: คณะผู้จัดทำ (แยกการ์ดเฉพาะ) -->
+          <div class="print-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-3">
+            <h2 class="text-lg font-extrabold">ส่วนที่ 5: คณะผู้จัดทำ</h2>
+            ${renderMembersSection()}
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 5. อัปเดตหน้าจอ (Render Loop) และผูก Event Listeners
+      // =========================================================================
+      function renderApp() {
+        try {
+          const slideView = document.getElementById('slide-view');
+          const reportView = document.getElementById('report-view');
+          const btnSlide = document.getElementById('btn-mode-slide');
+          const btnReport = document.getElementById('btn-mode-report');
+
+          if (state.mode === 'slide') {
+            slideView.classList.remove('hidden');
+            reportView.classList.add('hidden');
+            reportView.innerHTML = ''; // ป้องกัน ID ซ้ำใน DOM ขณะอยู่โหมดสไลด์
+            btnSlide.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[34px] flex items-center gap-1.5 bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-300 shadow-sm';
+            btnReport.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[34px] flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+            renderCurrentSlide();
+          } else {
+            slideView.classList.add('hidden');
+            reportView.classList.remove('hidden');
+            btnReport.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[34px] flex items-center gap-1.5 bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-300 shadow-sm';
+            btnSlide.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[34px] flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+            renderReportView();
+          }
+        } catch (err) {
+          console.error('Render error:', err);
+          const content = document.getElementById('slide-content');
+          if (content) {
+            content.innerHTML = `<div class="p-6 rounded-2xl bg-red-50 text-red-700 border border-red-200 text-sm">เกิดข้อผิดพลาดในการแสดงผล: ${err.message}</div>`;
+          }
+        }
+      }
+
+      function renderCurrentSlide() {
+        const content = document.getElementById('slide-content');
+        if (!content) return;
+        content.classList.remove('slide-enter');
+        void content.offsetWidth;
+        content.innerHTML = getSlideHTML(state.slideIndex);
+        content.classList.add('slide-enter');
+
+        document.getElementById('slide-counter').textContent = `สไลด์ ${state.slideIndex + 1} / ${SLIDE_META.length}`;
+        document.getElementById('slide-label').textContent = SLIDE_META[state.slideIndex].label;
+        document.getElementById('slide-progress').style.width = `${((state.slideIndex + 1) / SLIDE_META.length) * 100}%`;
+
+        document.getElementById('btn-prev-slide').disabled = state.slideIndex === 0;
+        document.getElementById('btn-next-slide').disabled = state.slideIndex === SLIDE_META.length - 1;
+
+        const dots = document.getElementById('slide-dots');
+        dots.innerHTML = SLIDE_META.map((s, i) => `
+          <button type="button" data-goto-slide="${i}" title="${i + 1}. ${s.label}" aria-label="ไปสไลด์ ${i + 1}" class="h-2.5 rounded-full transition-all ${
+            i === state.slideIndex ? 'w-7 bg-blue-600' : 'w-2.5 bg-slate-300 dark:bg-slate-700 hover:bg-blue-400'
+          }"></button>
+        `).join('');
+      }
+
+      // เปิดโมดัลแสดงรายละเอียดคะแนนย่อยรายรุ่น
+      function openModelModal(id) {
+        const m = DATA.find((x) => x.id === id);
+        if (!m) return;
+        const modal = document.getElementById('detail-modal');
+        document.getElementById('modal-badge').textContent = `อันดับ #${m.rank} • ปีเปิดตัว ${m.year}`;
+        document.getElementById('modal-title').textContent = `${m.name} (${m.storageGB}GB • ${fmtInt(m.price)} บ.)`;
+        document.getElementById('modal-body').innerHTML = `
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${m.note}</p>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-3 rounded-2xl bg-blue-50 dark:bg-blue-950/50">
+              <div class="text-[11px] font-bold text-blue-600 dark:text-blue-400">คะแนนรวม</div>
+              <div class="text-2xl font-extrabold">${m.totalScore}<span class="text-xs text-slate-500">/100</span></div>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50">
+              <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">บาท / GB</div>
+              <div class="text-lg sm:text-xl font-extrabold">${fmtDec(m.bahtPerGB)}</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50">
+              <div class="text-[11px] font-bold text-indigo-700 dark:text-indigo-400">บาท / คะแนน</div>
+              <div class="text-lg sm:text-xl font-extrabold">${fmtDec(m.bahtPerPoint)}</div>
+            </div>
+          </div>
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-700 divide-y divide-slate-200 dark:divide-slate-800 text-xs sm:text-sm">
+            <div class="p-2.5 flex justify-between gap-2"><span>ความแรงชิป (${m.chip}, ${m.coresText}, ${m.nodeLabel})</span><strong class="shrink-0">${m.scores.chipVer}+${m.scores.chipCore}+${m.scores.chipNm} = ${m.chipTotal}/25</strong></div>
+            <div class="p-2.5 flex justify-between gap-2"><span>RAM (${m.ramGB}GB)</span><strong class="shrink-0">${m.ramTotal}/15</strong></div>
+            <div class="p-2.5 flex justify-between gap-2"><span>ความจุ (${m.storageGB}GB) + ราคา (${fmtInt(m.price)} บ.)</span><strong class="shrink-0">${m.scores.storage}+${m.scores.price} = ${m.capPriceTotal}/20</strong></div>
+            <div class="p-2.5 flex justify-between gap-2"><span>ซัพพอร์ตซอฟต์แวร์ (${m.osLaunch} → ${m.osSupportEst})</span><strong class="shrink-0">${m.osTotal}/20</strong></div>
+            <div class="p-2.5 flex justify-between gap-2"><span>จอ / กล้อง / แบต (${m.screen})</span><strong class="shrink-0">${m.hwTotal}/20</strong></div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">ลิงก์แหล่งข้อมูลของ ${m.name}</div>
+            <div class="flex flex-wrap gap-2">
+              <a href="${m.links.apple}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold text-blue-700 dark:text-blue-300">Apple Support ↗</a>
+              <a href="${m.links.price}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-xs font-semibold text-emerald-700 dark:text-emerald-300">ราคาเปิดตัวไทย ↗</a>
+              <a href="${m.links.ramBat}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/60 text-xs font-semibold text-violet-700 dark:text-violet-300">RAM &amp; แบต ↗</a>
+              <a href="${m.links.chip}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 text-xs font-semibold text-amber-700 dark:text-amber-300">สถาปัตยกรรมชิป ↗</a>
+              ${m.links.osWiki ? `<a href="${m.links.osWiki}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-950/60 text-xs font-semibold text-cyan-700 dark:text-cyan-300">ยืนยัน iOS 26 ↗</a>` : ''}
+            </div>
+          </div>
+        `;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModelModal() {
+        const modal = document.getElementById('detail-modal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // สลับ Fullscreen API อย่างปลอดภัย (ดัก Promise reject ใน iFrame)
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            const p = document.documentElement.requestFullscreen();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => showToast('เบราว์เซอร์หรือโหมดพรีวิวนี้ไม่รองรับเต็มจออัตโนมัติ'));
+            }
+          } else {
+            const p = document.exitFullscreen();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => {});
+            }
+          }
+        } catch (err) {
+          showToast('เบราว์เซอร์นี้ไม่รองรับโหมดเต็มจออัตโนมัติ');
+        }
+      }
+
+      // Event Delegation กลางสำหรับปุ่มแบบไดนามิกทั้งหมด
+      document.addEventListener('click', (e) => {
+        const ramBtn = e.target.closest('[data-ram-filter]');
+        if (ramBtn) {
+          state.ramFilter = ramBtn.dataset.ramFilter;
+          renderApp();
+          return;
+        }
+        const metricBtn = e.target.closest('[data-chart-metric]');
+        if (metricBtn) {
+          state.chartMetric = metricBtn.dataset.chartMetric;
+          renderCurrentSlide();
+          return;
+        }
+        const srcBtn = e.target.closest('[data-source-filter]');
+        if (srcBtn) {
+          state.sourceFilter = srcBtn.dataset.sourceFilter;
+          renderApp();
+          return;
+        }
+        const gotoBtn = e.target.closest('[data-goto-slide]');
+        if (gotoBtn) {
+          state.slideIndex = Number(gotoBtn.dataset.gotoSlide);
+          renderCurrentSlide();
+          return;
+        }
+        const openModelBtn = e.target.closest('[data-open-model]');
+        if (openModelBtn) {
+          openModelModal(openModelBtn.dataset.openModel);
+          return;
+        }
+        if (e.target.closest('[data-trigger-download="csv"]')) {
+          downloadCSV();
+          return;
+        }
+        if (e.target.closest('#btn-copy-csv')) {
+          copyText(buildCSV().replace(/^\uFEFF/, ''), 'คัดลอกข้อมูล CSV แล้ว นำไปวางใน Google Sheets ได้เลย');
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        if (e.target.matches('[data-sort-select]')) {
+          state.sortBy = e.target.value;
+          renderApp();
+        }
+      });
+
+      // ปุ่มควบคุมแถบเมนูและโมดัล
+      document.getElementById('btn-mode-slide').addEventListener('click', () => { state.mode = 'slide'; renderApp(); });
+      document.getElementById('btn-mode-report').addEventListener('click', () => { state.mode = 'report'; renderApp(); });
+      document.getElementById('btn-download-csv').addEventListener('click', downloadCSV);
+      document.getElementById('btn-print-pdf').addEventListener('click', () => {
+        renderReportView();
+        window.print();
+      });
+      document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('dd_iphone_theme_v1', isDark ? 'dark' : 'light'); } catch (err) {}
+      });
+      document.getElementById('btn-prev-slide').addEventListener('click', () => {
+        if (state.slideIndex > 0) { state.slideIndex--; renderCurrentSlide(); }
+      });
+      document.getElementById('btn-next-slide').addEventListener('click', () => {
+        if (state.slideIndex < SLIDE_META.length - 1) { state.slideIndex++; renderCurrentSlide(); }
+      });
+      document.getElementById('btn-close-modal').addEventListener('click', closeModelModal);
+      document.getElementById('detail-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'detail-modal') closeModelModal();
+      });
+
+      // คีย์ลัดสำหรับการนำเสนอ (Arrow Left/Right, Home/End, Esc, F)
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'Escape') { closeModelModal(); return; }
+        if (e.key.toLowerCase() === 'f') { toggleFullscreen(); return; }
+        if (state.mode !== 'slide') return;
+
+        if (e.key === 'ArrowRight' || (e.key === ' ' && tag !== 'button' && tag !== 'a')) {
+          if (state.slideIndex < SLIDE_META.length - 1) { e.preventDefault(); state.slideIndex++; renderCurrentSlide(); }
+        } else if (e.key === 'ArrowLeft') {
+          if (state.slideIndex > 0) { state.slideIndex--; renderCurrentSlide(); }
+        } else if (e.key === 'Home') {
+          state.slideIndex = 0; renderCurrentSlide();
+        } else if (e.key === 'End') {
+          state.slideIndex = SLIDE_META.length - 1; renderCurrentSlide();
+        }
+      });
+
+      // รองรับการปัดซ้าย-ขวา (Touch Swipe) บนหน้าจอมือถือ/แท็บเล็ต
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let ignoreSwipe = false;
+      const stage = document.getElementById('slide-stage');
+      if (stage) {
+        stage.addEventListener('touchstart', (e) => {
+          ignoreSwipe = Boolean(e.target.closest('.overflow-x-auto'));
+          touchStartX = e.changedTouches[0].screenX;
+          touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        stage.addEventListener('touchend', (e) => {
+          if (ignoreSwipe || state.mode !== 'slide') return;
+          const dx = e.changedTouches[0].screenX - touchStartX;
+          const dy = e.changedTouches[0].screenY - touchStartY;
+          if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0 && state.slideIndex < SLIDE_META.length - 1) { state.slideIndex++; renderCurrentSlide(); }
+            else if (dx > 0 && state.slideIndex > 0) { state.slideIndex--; renderCurrentSlide(); }
+          }
+        }, { passive: true });
+      }
+
+      // เริ่มต้นแสดงผลหน้าเว็บ
+      window.addEventListener('load', renderApp);
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
