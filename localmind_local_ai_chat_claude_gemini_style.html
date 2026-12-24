@@ -1,0 +1,3643 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="warm-light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>LocalMind — แชท AI Local ส่วนตัว (Claude × Gemini)</title>
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & THEMES (Claude Warm Light / Warm Dark / Gemini Dark)
+       ===================================================================== */
+    :root, [data-theme="warm-light"] {
+      --bg: #faf9f5;
+      --bg-sidebar: #f2efe9;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f5f2eb;
+      --bg-hover: #eae5db;
+      --border: #e5e1d8;
+      --border-strong: #d4cec2;
+      --text: #1f1e1b;
+      --text-muted: #6b685f;
+      --text-subtle: #918d82;
+      --accent: #c96442;
+      --accent-hover: #b35535;
+      --accent-soft: rgba(201, 100, 66, 0.12);
+      --user-bubble: #efeae1;
+      --code-bg: #1e1d1a;
+      --code-header: #2a2824;
+      --code-text: #f3f1ea;
+      --success: #2f855a;
+      --warning: #b7791f;
+      --danger: #c53030;
+      --shadow-sm: 0 1px 2px rgba(20, 18, 15, 0.05);
+      --shadow-md: 0 6px 24px rgba(20, 18, 15, 0.08);
+      --shadow-lg: 0 18px 48px rgba(20, 18, 15, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+    }
+
+    [data-theme="warm-dark"] {
+      --bg: #1a1917;
+      --bg-sidebar: #141311;
+      --bg-surface: #24221f;
+      --bg-surface-2: #2c2a26;
+      --bg-hover: #312e29;
+      --border: #33302b;
+      --border-strong: #46423b;
+      --text: #eceae4;
+      --text-muted: #a6a197;
+      --text-subtle: #78736a;
+      --accent: #d97757;
+      --accent-hover: #e48667;
+      --accent-soft: rgba(217, 119, 87, 0.16);
+      --user-bubble: #2b2925;
+      --code-bg: #11100e;
+      --code-header: #1c1a17;
+      --code-text: #eceae4;
+      --success: #48bb78;
+      --warning: #ecc94b;
+      --danger: #fc8181;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.6);
+    }
+
+    [data-theme="gemini-dark"] {
+      --bg: #0f1117;
+      --bg-sidebar: #161922;
+      --bg-surface: #1b1f2b;
+      --bg-surface-2: #232838;
+      --bg-hover: #282e40;
+      --border: #2a3145;
+      --border-strong: #3a435e;
+      --text: #e8eaed;
+      --text-muted: #9aa0a6;
+      --text-subtle: #6e7681;
+      --accent: #5b9cf6;
+      --accent-hover: #74adfb;
+      --accent-soft: rgba(91, 156, 246, 0.15);
+      --user-bubble: #222738;
+      --code-bg: #0a0c12;
+      --code-header: #141824;
+      --code-text: #e8eaed;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.65);
+    }
+
+    /* =====================================================================
+       2. RESET & BASE TYPOGRAPHY
+       ===================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Noto Sans Thai', 'Sarabun', 'Segoe UI', sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 99px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-subtle); background-clip: content-box; border: 2px solid transparent; }
+
+    /* =====================================================================
+       3. APP SHELL LAYOUT
+       ===================================================================== */
+    .app {
+      display: flex;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      transition: margin-left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 40;
+    }
+    .sidebar.collapsed { margin-left: -280px; }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 35;
+    }
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        margin-left: 0 !important;
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-lg);
+      }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .sidebar-backdrop.show { display: block; }
+    }
+
+    .sidebar-header {
+      padding: 14px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 8px var(--accent-soft);
+      flex-shrink: 0;
+    }
+    .btn-new-chat {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-new-chat:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 7px 10px 7px 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      font-size: 13px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+
+    .sidebar-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-hover);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .sidebar-tab {
+      flex: 1;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .sidebar-tab.active {
+      background: var(--bg-surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 10px 12px;
+    }
+    .group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      padding: 10px 8px 4px;
+    }
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      position: relative;
+      font-size: 13.5px;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .chat-item:hover { background: var(--bg-hover); }
+    .chat-item.active {
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-sm);
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .chat-item-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-item-pin {
+      color: var(--accent);
+      flex-shrink: 0;
+      display: flex;
+    }
+    .chat-item-actions {
+      display: none;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .chat-item:hover .chat-item-actions,
+    .chat-item.active .chat-item-actions { display: flex; }
+    .icon-btn-sm {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+    }
+    .icon-btn-sm:hover { background: var(--border); color: var(--text); }
+    .icon-btn-sm.danger:hover { color: var(--danger); background: rgba(197,48,48,0.1); }
+
+    /* Skill cards in sidebar */
+    .skill-side-item {
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .skill-side-item:hover { border-color: var(--accent); }
+    .skill-side-item.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .skill-side-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+    .skill-side-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .conn-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      min-width: 0;
+      text-align: left;
+    }
+    .conn-pill:hover { background: var(--bg-hover); }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--text-subtle);
+    }
+    .status-dot.online { background: var(--success); box-shadow: 0 0 0 3px rgba(47,133,90,0.2); }
+    .status-dot.demo { background: var(--warning); box-shadow: 0 0 0 3px rgba(183,121,31,0.2); }
+    .status-dot.error { background: var(--danger); box-shadow: 0 0 0 3px rgba(197,48,48,0.2); }
+    .conn-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text); }
+
+    /* =====================================================================
+       4. MAIN WORKSPACE & HEADER
+       ===================================================================== */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+      position: relative;
+      background: var(--bg);
+    }
+
+    .topbar {
+      height: 54px;
+      min-height: 54px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      z-index: 20;
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    /* Model Selector */
+    .model-selector-wrap { position: relative; }
+    .model-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 13.5px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      max-width: 240px;
+    }
+    .model-btn:hover { background: var(--bg-hover); }
+    .model-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .badge.vision { background: rgba(91,156,246,0.16); color: #3b82f6; }
+    .badge.demo { background: rgba(183,121,31,0.16); color: var(--warning); }
+
+    .dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 300px;
+      max-width: 90vw;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      z-index: 60;
+      display: none;
+    }
+    .dropdown.open { display: block; animation: fadeIn 0.14s ease; }
+    .dropdown-list { max-height: 260px; overflow-y: auto; }
+    .dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      text-align: left;
+    }
+    .dropdown-item:hover { background: var(--bg-hover); }
+    .dropdown-item.selected { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .dropdown-custom {
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
+    }
+    .dropdown-custom input {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .skill-chip-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      max-width: 190px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 640px) {
+      .skill-chip-top .skill-label-text { display: none; }
+      .demo-label-text { display: none; }
+      .model-btn { max-width: 150px; }
+    }
+
+    .demo-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .demo-toggle.active {
+      border-color: var(--warning);
+      background: rgba(183,121,31,0.12);
+      color: var(--warning);
+    }
+
+    /* Split content area (Chat + Artifacts Preview) */
+    .workspace-split {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+    .chat-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* =====================================================================
+       5. CHAT MESSAGES & WELCOME SCREEN
+       ===================================================================== */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px 24px;
+      scroll-behavior: smooth;
+    }
+    .chat-container {
+      max-width: 820px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .welcome {
+      min-height: calc(100vh - 240px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 8px;
+    }
+    .welcome-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .welcome h1 {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+    .welcome p {
+      color: var(--text-muted);
+      margin: 0 0 24px;
+      max-width: 520px;
+      font-size: 14.5px;
+    }
+    .quick-skills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .quick-skill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .quick-skill-btn:hover { border-color: var(--accent); background: var(--bg-hover); }
+    .quick-skill-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .prompt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+      max-width: 680px;
+    }
+    @media (max-width: 600px) { .prompt-grid { grid-template-columns: 1fr; } }
+    .prompt-card {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .prompt-card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .prompt-card-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+    .prompt-card-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+
+    /* Message Rows */
+    .msg {
+      margin-bottom: 22px;
+      display: flex;
+      gap: 12px;
+      animation: fadeIn 0.2s ease;
+    }
+    .msg.user { justify-content: flex-end; }
+    .msg-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .msg-body {
+      max-width: 100%;
+      min-width: 0;
+      flex: 1;
+    }
+    .msg.user .msg-body {
+      flex: 0 1 auto;
+      max-width: min(82%, 640px);
+    }
+    .msg-user-bubble {
+      background: var(--user-bubble);
+      padding: 11px 16px;
+      border-radius: 18px 18px 4px 18px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid var(--border);
+    }
+    .msg-attachments {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .msg.user .msg-attachments { justify-content: flex-end; }
+    .att-img-thumb {
+      max-width: 220px;
+      max-height: 170px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      object-fit: cover;
+      background: var(--bg-surface);
+    }
+    .att-file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .msg-meta {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Markdown Prose */
+    .prose {
+      word-break: break-word;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .prose > *:first-child { margin-top: 0; }
+    .prose > *:last-child { margin-bottom: 0; }
+    .prose p { margin: 0 0 12px; }
+    .prose h1, .prose h2, .prose h3, .prose h4 {
+      margin: 18px 0 8px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .prose h1 { font-size: 1.4em; }
+    .prose h2 { font-size: 1.25em; }
+    .prose h3 { font-size: 1.1em; }
+    .prose ul, .prose ol { margin: 6px 0 12px; padding-left: 22px; }
+    .prose li { margin: 3px 0; }
+    .prose blockquote {
+      margin: 10px 0;
+      padding: 8px 14px;
+      border-left: 3px solid var(--accent);
+      background: var(--bg-surface-2);
+      border-radius: 0 8px 8px 0;
+      color: var(--text-muted);
+    }
+    .prose hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+    .prose code.inline-code {
+      background: var(--bg-hover);
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, 'Cascadia Code', 'Fira Code', Menlo, monospace;
+      font-size: 0.88em;
+      color: var(--accent);
+    }
+    .prose table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13.5px;
+      display: block;
+      overflow-x: auto;
+    }
+    .prose th, .prose td {
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      text-align: left;
+    }
+    .prose th { background: var(--bg-surface-2); font-weight: 600; }
+
+    /* Think Accordion */
+    .think-box {
+      margin: 6px 0 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      overflow: hidden;
+    }
+    .think-box summary {
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+      list-style: none;
+    }
+    .think-box summary::-webkit-details-marker { display: none; }
+    .think-box summary:hover { color: var(--text); background: var(--bg-hover); }
+    .think-content {
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+
+    /* Code Block */
+    .code-block {
+      margin: 12px 0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: var(--code-header);
+      font-size: 12px;
+      color: #b8b5ad;
+    }
+    .code-lang { font-family: ui-monospace, monospace; font-weight: 600; text-transform: lowercase; }
+    .code-actions { display: flex; gap: 6px; }
+    .code-btn {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.09);
+      color: #eceae4;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .code-btn:hover { background: rgba(255,255,255,0.18); }
+    .code-btn.preview { background: var(--accent); color: #fff; }
+    .code-btn.preview:hover { background: var(--accent-hover); }
+    .code-block pre {
+      margin: 0;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, 'Cascadia Code', 'Fira Code', Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    /* Message Toolbar */
+    .msg-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      opacity: 0.72;
+      transition: opacity 0.15s;
+    }
+    .msg:hover .msg-actions { opacity: 1; }
+    .msg.user .msg-actions { justify-content: flex-end; }
+    .msg-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .msg-action-btn:hover { background: var(--bg-hover); color: var(--text); }
+
+    .typing-dots { display: inline-flex; gap: 4px; padding: 6px 2px; }
+    .typing-dots span {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--text-subtle);
+      animation: bounce 1.3s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+    /* =====================================================================
+       6. COMPOSER BAR
+       ===================================================================== */
+    .composer-wrap {
+      padding: 8px 16px 14px;
+      background: linear-gradient(to top, var(--bg) 78%, transparent);
+    }
+    .composer {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: 10px 12px 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .composer:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-md);
+    }
+    .composer-attachments {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .draft-att {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      max-width: 220px;
+    }
+    .draft-att img {
+      width: 34px;
+      height: 34px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .draft-att-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .draft-att-rm {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .composer textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      resize: none;
+      outline: none;
+      max-height: 200px;
+      min-height: 44px;
+      line-height: 1.55;
+      padding: 2px 4px;
+      font-size: 15px;
+    }
+    .composer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .composer-tools {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .tool-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .send-btn:hover { background: var(--accent-hover); }
+    .send-btn.stop { background: var(--danger); }
+    .composer-hint {
+      max-width: 820px;
+      margin: 6px auto 0;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-subtle);
+    }
+
+    /* Drag & Drop Overlay */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 18, 15, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      z-index: 200;
+      color: #fff;
+    }
+    .drop-overlay.show { display: grid; }
+    .drop-overlay-box {
+      padding: 36px 48px;
+      border: 2px dashed rgba(255,255,255,0.7);
+      border-radius: var(--radius-xl);
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       7. ARTIFACTS SPLIT PANEL
+       ===================================================================== */
+    .artifact-panel {
+      width: 48%;
+      min-width: 340px;
+      max-width: 720px;
+      border-left: 1px solid var(--border);
+      background: var(--bg-surface);
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      z-index: 25;
+    }
+    .artifact-panel.open { display: flex; }
+    @media (max-width: 960px) {
+      .artifact-panel.open {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        z-index: 90;
+      }
+    }
+    .artifact-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-sidebar);
+    }
+    .artifact-title { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 6px; }
+    .artifact-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #fff;
+    }
+    .artifact-code-view {
+      flex: 1;
+      overflow: auto;
+      padding: 14px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+      white-space: pre;
+      display: none;
+    }
+
+    /* =====================================================================
+       8. MODALS (Settings, Skills, Crop, Lightbox, Confirm)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.15s ease; }
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal.wide { max-width: 900px; }
+    .modal.narrow { max-width: 440px; }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .modal-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 14px 0;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      background: var(--bg-sidebar);
+    }
+    .modal-tab {
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .modal-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg-sidebar);
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    .field .help { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      outline: none;
+      font-size: 13.5px;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+    }
+    .btn:hover { background: var(--bg-hover); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn.sm { padding: 5px 10px; font-size: 12.5px; }
+
+    .profile-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 8px;
+    }
+    .profile-card.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    .callout {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      margin: 10px 0;
+    }
+    .callout.warn { border-color: var(--warning); background: rgba(183,121,31,0.08); }
+    .callout pre {
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+    }
+
+    /* Crop Canvas */
+    .crop-stage {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      user-select: none;
+      touch-action: none;
+      margin: 0 auto;
+    }
+    .crop-stage canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 62vh;
+      border-radius: var(--radius-sm);
+      cursor: crosshair;
+      border: 1px solid var(--border);
+    }
+
+    /* Lightbox */
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 85vh;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 300;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--text);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideUp 0.2s ease;
+    }
+    .toast.success { background: var(--success); color: #fff; }
+    .toast.error { background: var(--danger); color: #fff; }
+    .toast.warning { background: var(--warning); color: #fff; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes bounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; } 40% { transform: scale(1); opacity: 1; } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand">
+            <div class="brand-logo" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-7 7c0 2.5 1.3 4.7 3.3 5.9L9 22h6l.7-7.1A7 7 0 0 0 19 9a7 7 0 0 0-7-7Z"/></svg>
+            </div>
+            <span>LocalMind</span>
+          </div>
+          <button class="icon-btn" id="btnCloseSidebarMobile" title="พับ Sidebar" aria-label="พับ Sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+        </div>
+
+        <button class="btn-new-chat" id="btnNewChat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          <span>แชทใหม่</span>
+        </button>
+
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="searchInput" placeholder="ค้นหาประวัติแชท..." />
+        </div>
+
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" data-side-tab="chats">แชท</button>
+          <button class="sidebar-tab" data-side-tab="skills">สกิล (Skills)</button>
+        </div>
+      </div>
+
+      <div class="sidebar-body" id="sidebarChatsPane"></div>
+      <div class="sidebar-body" id="sidebarSkillsPane" style="display:none;"></div>
+
+      <div class="sidebar-footer">
+        <button class="conn-pill" id="btnConnStatus" title="ตั้งค่าการเชื่อมต่อ Local AI">
+          <span class="status-dot demo" id="connDot"></span>
+          <span class="conn-text" id="connLabel">โหมดทดลอง (Demo)</span>
+        </button>
+        <button class="icon-btn" id="btnOpenSettings" title="ตั้งค่า & คู่มือ">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="main">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="btnToggleSidebar" title="เปิด/ปิด Sidebar">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+          </button>
+
+          <!-- Model Selector Dropdown -->
+          <div class="model-selector-wrap">
+            <button class="model-btn" id="btnModelDropdown">
+              <span class="model-name" id="currentModelName">localmind-demo</span>
+              <span id="currentModelBadge"></span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="dropdown" id="modelDropdown">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px 6px;font-size:11.5px;color:var(--text-muted);font-weight:600;">
+                <span>เลือกโมเดล (Models)</span>
+                <button id="btnRefreshModels" style="color:var(--accent);font-weight:600;">↻ ดึงใหม่</button>
+              </div>
+              <div class="dropdown-list" id="modelList"></div>
+              <div class="dropdown-custom">
+                <input type="text" id="customModelInput" placeholder="พิมพ์ชื่อโมเดลเอง..." />
+                <button class="btn sm primary" id="btnAddCustomModel">ใช้</button>
+              </div>
+            </div>
+          </div>
+
+          <button class="skill-chip-top" id="btnActiveSkillTop" title="คลิกเพื่อเปลี่ยนสกิล">
+            <span id="activeSkillEmoji">✨</span>
+            <span class="skill-label-text" id="activeSkillName">ผู้ช่วยทั่วไป</span>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <button class="demo-toggle active" id="btnDemoToggle" title="สลับโหมดทดลอง (Demo Mode)">
+            <span>⚡</span><span class="demo-label-text">โหมดทดลอง</span>
+          </button>
+          <button class="icon-btn" id="btnQuickSync" title="สำรอง / นำเข้าข้อมูล (Sync)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+          <button class="icon-btn" id="btnCycleTheme" title="สลับธีม (Warm Light / Warm Dark / Gemini Dark)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace Split: Chat + Artifacts -->
+      <div class="workspace-split">
+        <div class="chat-pane">
+          <div class="chat-scroll" id="chatScroll">
+            <div class="chat-container" id="chatContainer"></div>
+          </div>
+
+          <!-- Composer -->
+          <div class="composer-wrap">
+            <div class="composer" id="composer">
+              <div class="composer-attachments" id="composerAttachments" style="display:none;"></div>
+              <textarea id="composerInput" rows="1" placeholder="พิมพ์ข้อความถาม AI Local ของคุณ... (วางรูป Ctrl+V หรือลากไฟล์มาวางได้)"></textarea>
+              <div class="composer-toolbar">
+                <div class="composer-tools">
+                  <input type="file" id="fileInput" multiple hidden accept="image/*,.txt,.md,.csv,.json,.js,.ts,.jsx,.tsx,.py,.html,.css,.sql,.xml,.yaml,.yml,.log,.ini,.pdf" />
+                  <button class="tool-btn" id="btnAttachFile" title="อัพโหลดไฟล์หรือรูปภาพ">
+                    <span>📎</span><span>ไฟล์/รูป</span>
+                  </button>
+                  <button class="tool-btn" id="btnScreenCap" title="แคปหน้าจอแล้วครอบภาพ">
+                    <span>📸</span><span>แคปจอ</span>
+                  </button>
+                  <div style="position:relative;">
+                    <button class="tool-btn" id="btnSkillMenu" title="เลือกสกิลสำหรับแชทนี้">
+                      <span>⚡</span><span>สกิล</span>
+                    </button>
+                    <div class="dropdown" id="skillDropdown" style="bottom:calc(100% + 8px);top:auto;left:0;width:270px;"></div>
+                  </div>
+                </div>
+                <button class="send-btn" id="btnSend" title="ส่งข้อความ (Enter)">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="composer-hint">Enter เพื่อส่ง · Shift+Enter ขึ้นบรรทัดใหม่ · ข้อมูลทั้งหมดเก็บไว้ในเครื่องของคุณ (IndexedDB)</div>
+          </div>
+        </div>
+
+        <!-- Artifacts Split Preview Panel -->
+        <aside class="artifact-panel" id="artifactPanel">
+          <div class="artifact-header">
+            <div class="artifact-title">
+              <span>🧩</span>
+              <span id="artifactTitle">ตัวอย่างสด (Artifacts)</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="btn sm" id="btnArtifactToggleCode">โค้ด</button>
+              <button class="btn sm" id="btnArtifactCopy">คัดลอก</button>
+              <button class="btn sm" id="btnArtifactClose">ปิด</button>
+            </div>
+          </div>
+          <iframe class="artifact-frame" id="artifactFrame" sandbox="allow-scripts"></iframe>
+          <div class="artifact-code-view" id="artifactCodeView"></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Drag & Drop Overlay -->
+  <div class="drop-overlay" id="dropOverlay">
+    <div class="drop-overlay-box">📎 วางไฟล์หรือรูปภาพเพื่อแนบเข้าแชททันที</div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal wide">
+      <div class="modal-header">
+        <span>ตั้งค่า LocalMind & การเชื่อมต่อ</span>
+        <button class="icon-btn" data-close-modal="settingsModal">✕</button>
+      </div>
+      <div class="modal-tabs" id="settingsTabs">
+        <button class="modal-tab active" data-tab="conn">การเชื่อมต่อ (Connection)</button>
+        <button class="modal-tab" data-tab="params">พารามิเตอร์ AI</button>
+        <button class="modal-tab" data-tab="sync">ข้อมูล & หลายเครื่อง</button>
+        <button class="modal-tab" data-tab="guide">คู่มือติดตั้ง & เชื่อม</button>
+      </div>
+      <div class="modal-body" id="settingsTabConn">
+        <div class="field">
+          <label>โปรไฟล์เซิร์ฟเวอร์ (สลับเครื่องได้ในคลิกเดียว)</label>
+          <div id="profilesList"></div>
+          <button class="btn sm" id="btnNewProfile">+ เพิ่มโปรไฟล์ใหม่</button>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+        <div class="grid-2">
+          <div class="field">
+            <label>ชื่อโปรไฟล์</label>
+            <input class="input" id="pfName" placeholder="เช่น Ollama เครื่องนี้" />
+          </div>
+          <div class="field">
+            <label>ชนิด Provider</label>
+            <select class="select" id="pfType">
+              <option value="ollama">Ollama Native API</option>
+              <option value="openai">OpenAI-Compatible (LM Studio / llama.cpp / vLLM / OpenRouter)</option>
+              <option value="demo">Demo Mode (จำลองในตัว)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Base URL</label>
+            <input class="input" id="pfUrl" placeholder="http://localhost:11434" />
+            <div class="help">Ollama ปกติ: http://localhost:11434 · LM Studio: http://localhost:1234/v1</div>
+          </div>
+          <div class="field">
+            <label>API Key (ถ้ามี — เก็บไว้เฉพาะเครื่องนี้)</label>
+            <input class="input" type="password" id="pfKey" placeholder="เว้นว่างได้สำหรับ Ollama / Local" />
+          </div>
+        </div>
+        <div class="field">
+          <label>ชื่อโมเดลค่าเริ่มต้น</label>
+          <input class="input" id="pfModel" placeholder="เช่น gemma3:4b, qwen2.5:7b, deepseek-r1:8b" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn primary" id="btnSaveProfile">บันทึกโปรไฟล์</button>
+          <button class="btn" id="btnTestConn">🔌 ทดสอบการเชื่อมต่อและดึงรายชื่อโมเดล</button>
+          <button class="btn danger sm" id="btnDeleteProfile" style="margin-left:auto;">ลบโปรไฟล์นี้</button>
+        </div>
+        <div id="connTestResult" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="modal-body" id="settingsTabParams" style="display:none;">
+        <div class="field">
+          <label>Global System Prompt (คำสั่งพื้นฐานสำหรับทุกแชท)</label>
+          <textarea class="textarea" id="paramSysPrompt" rows="3"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Temperature (<span id="valTemp">0.7</span>)</label>
+            <input type="range" id="paramTemp" min="0" max="2" step="0.05" style="width:100%;" />
+          </div>
+          <div class="field">
+            <label>Top-P (<span id="valTopP">0.9</span>)</label>
+            <input type="range" id="paramTopP" min="0" max="1" step="0.05" style="width:100%;" />
+          </div>
+          <div class="field">
+            <label>Context Window (num_ctx สำหรับ Ollama)</label>
+            <select class="select" id="paramCtx">
+              <option value="2048">2048</option>
+              <option value="4096">4096</option>
+              <option value="8192">8192</option>
+              <option value="16384">16384</option>
+              <option value="32768">32768</option>
+              <option value="65536">65536</option>
+              <option value="131072">131072</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Max Tokens (num_predict / max_tokens)</label>
+            <input class="input" type="number" id="paramMaxTokens" min="128" max="32768" step="128" />
+          </div>
+          <div class="field">
+            <label>จำนวนข้อความย้อนหลังสูงสุดที่ส่งเข้าบริบท</label>
+            <input class="input" type="number" id="paramHistoryLimit" min="2" max="200" />
+          </div>
+          <div class="field">
+            <label>ธีมหน้าเว็บ</label>
+            <select class="select" id="paramTheme">
+              <option value="warm-light">Claude Warm Light (ค่าเริ่มต้น)</option>
+              <option value="warm-dark">Claude Warm Dark</option>
+              <option value="gemini-dark">Gemini Clean Dark</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 14px;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="paramStream" /> เปิดใช้ Streaming
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="paramShowThink" /> แสดงกล่อง &lt;think&gt; (DeepSeek/QwQ/Qwen3)
+          </label>
+        </div>
+        <button class="btn primary" id="btnSaveParams">บันทึกพารามิเตอร์</button>
+      </div>
+
+      <div class="modal-body" id="settingsTabSync" style="display:none;">
+        <div class="callout">
+          <strong>Local-First & Multi-Device Sync:</strong> ข้อมูลแชทและรูปภาพทั้งหมดเก็บอยู่ใน IndexedDB ของเบราว์เซอร์เครื่องนี้ คุณสามารถ Export ไป Import รวมในเครื่องอื่นได้โดยไม่ทับแชทที่ต่างเครื่องกัน
+        </div>
+        <div class="field">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="chkExportKeys" /> รวม API Key ไปในไฟล์ Backup ด้วย (ไม่แนะนำถ้าแชร์ไฟล์)
+          </label>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+          <button class="btn primary" id="btnExportBackup">⬇ Export Backup (.json)</button>
+          <button class="btn" id="btnImportBackup">⬆ Import / Merge (.json)</button>
+          <input type="file" id="importBackupInput" accept=".json" hidden />
+          <button class="btn" id="btnDownloadSelf">💾 ดาวน์โหลดหน้าเว็บนี้ (LocalMind.html)</button>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+        <div class="field">
+          <label style="color:var(--danger);">พื้นที่อันตราย</label>
+          <button class="btn danger sm" id="btnClearAllData">ลบข้อมูลทั้งหมดในเครื่องนี้</button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="settingsTabGuide" style="display:none;">
+        <h3 style="margin-top:0;">1. เชื่อมต่อ Ollama (และแก้ปัญหา CORS)</h3>
+        <p style="font-size:13.5px;color:var(--text-muted);">เมื่อเปิดไฟล์ HTML จากเครื่อง (`file://`) หรือจากเว็บอื่น เบราว์เซอร์จะบล็อกคำขอหาก Ollama ยังไม่ได้อนุญาต `OLLAMA_ORIGINS` ให้ตั้งค่าแล้วรันใหม่ดังนี้:</p>
+        <div class="callout">
+          <strong>Windows (PowerShell):</strong>
+          <pre>$env:OLLAMA_ORIGINS="*"; $env:OLLAMA_HOST="0.0.0.0:11434"; ollama serve</pre>
+        </div>
+        <div class="callout">
+          <strong>macOS / Linux (Terminal):</strong>
+          <pre>OLLAMA_ORIGINS="*" OLLAMA_HOST="0.0.0.0:11434" ollama serve</pre>
+        </div>
+        <h3>2. เชื่อมต่อ LM Studio / llama.cpp</h3>
+        <ul style="font-size:13.5px;color:var(--text-muted);padding-left:20px;">
+          <li><strong>LM Studio:</strong> เปิดแท็บ Local Server → เปิด <strong>Enable CORS</strong> → Start Server → ใช้ URL <code>http://localhost:1234/v1</code></li>
+          <li><strong>llama.cpp:</strong> รัน <code>./llama-server -m model.gguf --port 8080 --host 0.0.0.0</code> → ใช้ URL <code>http://localhost:8080/v1</code></li>
+        </ul>
+        <h3>3. ใช้งานข้ามหลายเครื่อง (LAN / Tailscale / Cloudflare Tunnel)</h3>
+        <ul style="font-size:13.5px;color:var(--text-muted);padding-left:20px;">
+          <li><strong>LAN ในบ้าน:</strong> ใช้ IP เครื่องที่รัน AI เช่น <code>http://192.168.1.50:11434</code></li>
+          <li><strong>Tailscale (แนะนำที่สุด):</strong> ติดตั้งทั้งสองเครื่อง แล้วใช้ IP/MagicDNS ของ Tailscale ปลอดภัยและไม่ต้องเปิดพอร์ตเราเตอร์</li>
+          <li><strong>Cloudflare Tunnel:</strong> ใช้เมื่อต้องการเปิดเข้าผ่าน HTTPS ออนไลน์จากที่ไหนก็ได้</li>
+        </ul>
+        <div class="callout warn">
+          <strong>ข้อควรระวัง Mixed Content:</strong> หากนำไฟล์นี้ไปโฮสต์บนเว็บ <code>https://</code> เบราว์เซอร์จะบล็อกการเชื่อมต่อไปยังเซิร์ฟเวอร์ <code>http://</code> ที่ไม่ใช่ localhost แนะนำให้เปิดเป็นไฟล์ Local ในเครื่อง หรือใช้ HTTPS ผ่าน Tailscale/Cloudflare Tunnel ครับ
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKILL EDITOR MODAL -->
+  <div class="modal-backdrop" id="skillModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span id="skillModalTitle">สร้าง / แก้ไขสกิล</span>
+        <button class="icon-btn" data-close-modal="skillModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <div class="field">
+            <label>ไอคอนอีโมจิ</label>
+            <input class="input" id="skEmoji" placeholder="เช่น 💻" />
+          </div>
+          <div class="field">
+            <label>Temperature เริ่มต้น</label>
+            <input class="input" type="number" id="skTemp" min="0" max="2" step="0.1" value="0.7" />
+          </div>
+        </div>
+        <div class="field">
+          <label>ชื่อสกิล</label>
+          <input class="input" id="skName" placeholder="เช่น วิศวกรโค้ด & Artifacts" />
+        </div>
+        <div class="field">
+          <label>คำอธิบายสั้น</label>
+          <input class="input" id="skDesc" placeholder="สรุปสั้นๆ ว่าสกิลนี้เก่งด้านไหน" />
+        </div>
+        <div class="field">
+          <label>System Prompt</label>
+          <textarea class="textarea" id="skPrompt" rows="5"></textarea>
+        </div>
+        <div class="field">
+          <label>คลังความรู้ประจำสกิล (Knowledge Notes — แนบเข้าบริบทอัตโนมัติ)</label>
+          <textarea class="textarea" id="skKnowledge" rows="4" placeholder="ใส่คู่มือ รูปแบบคำตอบ หรือข้อมูลเฉพาะทางที่ต้องการให้ AI จำไว้เสมอเมื่อใช้สกิลนี้"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn danger sm" id="btnDeleteSkill" style="margin-right:auto;display:none;">ลบสกิล</button>
+        <button class="btn sm" id="btnDuplicateSkill" style="display:none;">ทำสำเนา</button>
+        <button class="btn" data-close-modal="skillModal">ยกเลิก</button>
+        <button class="btn primary" id="btnSaveSkill">บันทึกสกิล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN CAPTURE CROP MODAL -->
+  <div class="modal-backdrop" id="cropModal">
+    <div class="modal wide">
+      <div class="modal-header">
+        <span>📸 ครอบภาพหน้าจอ (ลากเมาส์เลือกบริเวณที่ต้องการ)</span>
+        <button class="icon-btn" data-close-modal="cropModal">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div class="crop-stage">
+          <canvas id="cropCanvas"></canvas>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-muted);margin-top:8px;">ลากเมาส์หรือนิ้วบนภาพเพื่อเลือกเฉพาะส่วน หรือกด "ใช้ทั้งหน้าจอ"</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close-modal="cropModal">ยกเลิก</button>
+        <button class="btn" id="btnCropFull">ใช้ทั้งหน้าจอ</button>
+        <button class="btn primary" id="btnCropApply">แนบส่วนที่เลือก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX MODAL -->
+  <div class="modal-backdrop" id="lightboxModal" style="cursor:zoom-out;">
+    <img id="lightboxImg" class="lightbox-img" alt="ขยายภาพ" />
+  </div>
+
+  <!-- CUSTOM CONFIRM / INPUT MODAL -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal narrow">
+      <div class="modal-header">
+        <span id="confirmTitle">ยืนยัน</span>
+        <button class="icon-btn" data-close-modal="confirmModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin:0 0 10px;font-size:14px;"></p>
+        <input class="input" id="confirmInput" style="display:none;" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="confirmCancel">ยกเลิก</button>
+        <button class="btn primary" id="confirmOk">ตกลง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* =====================================================================
+       1. DEFAULT DATA & CONSTANTS
+       ===================================================================== */
+    const LS_KEYS = {
+      SETTINGS: 'localmind_settings_v1',
+      PROFILES: 'localmind_profiles_v1',
+      SKILLS: 'localmind_skills_v1',
+      ACTIVE_PROFILE: 'localmind_active_profile_v1',
+    };
+
+    const VISION_HINTS = ['llava', 'gemma3', 'qwen', 'vision', 'minicpm', 'pixtral', 'vl', 'bakllava', 'moondream'];
+
+    const DEFAULT_SETTINGS = {
+      theme: 'warm-light',
+      demoMode: true,
+      globalSystemPrompt: 'คุณคือ LocalMind ผู้ช่วย AI ส่วนตัวที่ทำงานในเครื่อง ตอบเป็นภาษาไทยที่สุภาพ ชัดเจน และตรงประเด็น',
+      temperature: 0.7,
+      topP: 0.9,
+      numCtx: 8192,
+      maxTokens: 2048,
+      historyLimit: 20,
+      stream: true,
+      showThink: true,
+    };
+
+    const DEFAULT_PROFILES = [
+      {
+        id: 'pf-ollama-local',
+        name: 'Ollama เครื่องนี้',
+        type: 'ollama',
+        url: 'http://localhost:11434',
+        apiKey: '',
+        defaultModel: 'gemma3:4b',
+      },
+      {
+        id: 'pf-lmstudio-local',
+        name: 'LM Studio เครื่องนี้',
+        type: 'openai',
+        url: 'http://localhost:1234/v1',
+        apiKey: '',
+        defaultModel: 'local-model',
+      },
+      {
+        id: 'pf-demo',
+        name: 'โหมดทดลอง (Demo Mode)',
+        type: 'demo',
+        url: '',
+        apiKey: '',
+        defaultModel: 'localmind-demo',
+      },
+    ];
+
+    const DEFAULT_SKILLS = [
+      {
+        id: 'sk-general',
+        emoji: '✨',
+        name: 'ผู้ช่วยทั่วไป',
+        desc: 'ตอบกระชับ ชัดเจน เป็นธรรมชาติ เหมาะสำหรับถาม-ตอบทั่วไป',
+        systemPrompt: 'คุณคือผู้ช่วยทั่วไปที่ฉลาดและเป็นมิตร ตอบกระชับ ชัดเจน จัดรูปแบบอ่านง่ายด้วยหัวข้อและรายการเมื่อเหมาะสม',
+        knowledge: '',
+        temperature: 0.7,
+      },
+      {
+        id: 'sk-coder',
+        emoji: '💻',
+        name: 'วิศวกรโค้ด & Artifacts',
+        desc: 'เขียนโค้ดครบสมบูรณ์ พร้อมส่งออกโค้ด HTML/SVG เพื่อกด Preview ได้ทันที',
+        systemPrompt: 'คุณคือ Senior Software Engineer เมื่อได้รับโจทย์สร้างเว็บหรือ UI ให้เขียนโค้ดครบสมบูรณ์ในบล็อก ```html เดียว (รวม CSS/JS ในตัว) เพื่อให้ผู้ใช้กดปุ่ม ดูตัวอย่าง (Preview) ได้ทันที พร้อมคำอธิบายสั้นๆ ชัดเจน',
+        knowledge: 'ใช้ดีไซน์สมัยใหม่ รองรับมือถือ และหลีกเลี่ยงการใช้ alert()',
+        temperature: 0.3,
+      },
+      {
+        id: 'sk-doc',
+        emoji: '📄',
+        name: 'นักวิเคราะห์เอกสาร',
+        desc: 'สรุปประเด็นสำคัญ แยกหัวข้อ ตารางเปรียบเทียบ และรายการ Action Items',
+        systemPrompt: 'คุณคือนักวิเคราะห์เอกสารมืออาชีพ เมื่อผู้ใช้แนบไฟล์หรือข้อความ ให้สรุปเป็น: 1) สรุปย่อผู้บริหาร 2) ประเด็นสำคัญ 3) ตารางเปรียบเทียบ (ถ้ามี) 4) Action Items ที่ต้องทำต่อ',
+        knowledge: '',
+        temperature: 0.4,
+      },
+      {
+        id: 'sk-vision',
+        emoji: '👁️',
+        name: 'นักวิเคราะห์ภาพหน้าจอ (Vision)',
+        desc: 'อธิบาย ตรวจจุดผิดพลาด UI/โค้ด และอ่านข้อมูลจากภาพแคปหน้าจอ',
+        systemPrompt: 'คุณคือผู้เชี่ยวชาญด้านการวิเคราะห์ภาพและ UI/UX เมื่อผู้ใช้ส่งภาพหน้าจอหรือรูปถ่าย ให้บรรยายองค์ประกอบสำคัญ อ่านข้อความที่เกี่ยวข้อง และแนะนำจุดปรับปรุงหรือวิธีแก้ปัญหาอย่างเป็นขั้นตอน',
+        knowledge: '',
+        temperature: 0.4,
+      },
+      {
+        id: 'sk-editor',
+        emoji: '📝',
+        name: 'บรรณาธิการไทย-อังกฤษ',
+        desc: 'แปลและเกลาภาษาให้ลื่นไหล สละสลวย เป็นธรรมชาติ',
+        systemPrompt: 'คุณคือบรรณาธิการอาวุโสไทย-อังกฤษ ช่วยแปลหรือเกลาข้อความให้เป็นธรรมชาติ ถูกต้องตามบริบท พร้อมเสนอตัวเลือกโทนภาษา (ทางการ / กึ่งทางการ / เป็นกันเอง) เมื่อเหมาะสม',
+        knowledge: '',
+        temperature: 0.5,
+      },
+    ];
+
+    /* =====================================================================
+       2. STATE
+       ===================================================================== */
+    const state = {
+      settings: { ...DEFAULT_SETTINGS },
+      profiles: [],
+      activeProfileId: 'pf-ollama-local',
+      skills: [],
+      chats: [],
+      activeChatId: null,
+      activeSkillId: 'sk-general',
+      models: [],
+      currentModel: 'localmind-demo',
+      connStatus: 'demo', // 'online' | 'demo' | 'error'
+      draftAttachments: [],
+      isGenerating: false,
+      abortController: null,
+      searchQuery: '',
+      sideTab: 'chats',
+      editingSkillId: null,
+      currentArtifactCode: '',
+      currentArtifactLang: 'html',
+      cropImage: null,
+      cropRect: null,
+    };
+
+    /* =====================================================================
+       3. INDEXEDDB STORAGE (With localStorage Fallback)
+       ===================================================================== */
+    const DB_NAME = 'LocalMindDB';
+    const DB_VER = 1;
+    let idb = null;
+
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VER);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('chats')) {
+              db.createObjectStore('chats', { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function dbGetAllChats() {
+      if (idb) {
+        return new Promise((resolve) => {
+          try {
+            const tx = idb.transaction('chats', 'readonly');
+            const req = tx.objectStore('chats').getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          } catch { resolve([]); }
+        });
+      }
+      try {
+        return JSON.parse(localStorage.getItem('localmind_chats_fallback') || '[]');
+      } catch { return []; }
+    }
+
+    async function dbPutChat(chat) {
+      if (idb) {
+        return new Promise((resolve) => {
+          try {
+            const tx = idb.transaction('chats', 'readwrite');
+            tx.objectStore('chats').put(chat);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch { resolve(false); }
+        });
+      }
+      try {
+        const list = await dbGetAllChats();
+        const idx = list.findIndex((c) => c.id === chat.id);
+        if (idx >= 0) list[idx] = chat; else list.push(chat);
+        localStorage.setItem('localmind_chats_fallback', JSON.stringify(list));
+      } catch (e) {
+        toast('พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม', 'warning');
+      }
+    }
+
+    async function dbDeleteChat(id) {
+      if (idb) {
+        return new Promise((resolve) => {
+          try {
+            const tx = idb.transaction('chats', 'readwrite');
+            tx.objectStore('chats').delete(id);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch { resolve(false); }
+        });
+      }
+      try {
+        const list = (await dbGetAllChats()).filter((c) => c.id !== id);
+        localStorage.setItem('localmind_chats_fallback', JSON.stringify(list));
+      } catch {}
+    }
+
+    async function dbClearChats() {
+      if (idb) {
+        return new Promise((resolve) => {
+          try {
+            const tx = idb.transaction('chats', 'readwrite');
+            tx.objectStore('chats').clear();
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch { resolve(false); }
+        });
+      }
+      try { localStorage.removeItem('localmind_chats_fallback'); } catch {}
+    }
+
+    function saveMeta() {
+      try {
+        localStorage.setItem(LS_KEYS.SETTINGS, JSON.stringify(state.settings));
+        localStorage.setItem(LS_KEYS.PROFILES, JSON.stringify(state.profiles));
+        localStorage.setItem(LS_KEYS.SKILLS, JSON.stringify(state.skills));
+        localStorage.setItem(LS_KEYS.ACTIVE_PROFILE, state.activeProfileId);
+      } catch {}
+    }
+
+    function loadMeta() {
+      try {
+        const s = JSON.parse(localStorage.getItem(LS_KEYS.SETTINGS) || 'null');
+        if (s) state.settings = { ...DEFAULT_SETTINGS, ...s };
+      } catch {}
+      try {
+        const p = JSON.parse(localStorage.getItem(LS_KEYS.PROFILES) || 'null');
+        state.profiles = Array.isArray(p) && p.length ? p : JSON.parse(JSON.stringify(DEFAULT_PROFILES));
+      } catch { state.profiles = JSON.parse(JSON.stringify(DEFAULT_PROFILES)); }
+      try {
+        const sk = JSON.parse(localStorage.getItem(LS_KEYS.SKILLS) || 'null');
+        state.skills = Array.isArray(sk) && sk.length ? sk : JSON.parse(JSON.stringify(DEFAULT_SKILLS));
+      } catch { state.skills = JSON.parse(JSON.stringify(DEFAULT_SKILLS)); }
+      try {
+        const ap = localStorage.getItem(LS_KEYS.ACTIVE_PROFILE);
+        if (ap && state.profiles.some((x) => x.id === ap)) state.activeProfileId = ap;
+        else state.activeProfileId = state.profiles[0].id;
+      } catch {}
+    }
+
+    /* =====================================================================
+       4. UTILITIES (Toast, Confirm, Escape, Clipboard, Theme)
+       ===================================================================== */
+    const $ = (id) => document.getElementById(id);
+    const uid = (prefix = 'id') => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isVisionModel(name = '') {
+      const lower = name.toLowerCase();
+      return VISION_HINTS.some((h) => lower.includes(h));
+    }
+
+    function toast(msg, type = '') {
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      $('toastContainer').appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch { return false; }
+    }
+
+    function customDialog({ title, message, showInput = false, defaultValue = '', okText = 'ตกลง', danger = false }) {
+      return new Promise((resolve) => {
+        $('confirmTitle').textContent = title || 'ยืนยัน';
+        $('confirmMessage').textContent = message || '';
+        const inp = $('confirmInput');
+        inp.style.display = showInput ? 'block' : 'none';
+        inp.value = defaultValue;
+        const okBtn = $('confirmOk');
+        okBtn.textContent = okText;
+        okBtn.className = `btn ${danger ? 'danger' : 'primary'}`;
+        $('confirmModal').classList.add('open');
+        if (showInput) setTimeout(() => inp.focus(), 50);
+
+        const cleanup = (val) => {
+          $('confirmModal').classList.remove('open');
+          okBtn.onclick = null;
+          $('confirmCancel').onclick = null;
+          inp.onkeydown = null;
+          resolve(val);
+        };
+        okBtn.onclick = () => cleanup(showInput ? inp.value.trim() : true);
+        $('confirmCancel').onclick = () => cleanup(showInput ? null : false);
+        inp.onkeydown = (e) => { if (e.key === 'Enter') okBtn.click(); };
+      });
+    }
+
+    function applyTheme(theme) {
+      state.settings.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      saveMeta();
+    }
+
+    function getActiveProfile() {
+      return state.profiles.find((p) => p.id === state.activeProfileId) || state.profiles[0];
+    }
+
+    function getActiveSkill() {
+      return state.skills.find((s) => s.id === state.activeSkillId) || state.skills[0] || null;
+    }
+
+    function getActiveChat() {
+      return state.chats.find((c) => c.id === state.activeChatId) || null;
+    }
+
+    /* =====================================================================
+       5. PURE JS MARKDOWN RENDERER (No CDN, XSS-Safe, <think> + Artifacts)
+       ===================================================================== */
+    function renderInline(text) {
+      let s = escapeHtml(text);
+      // Inline code
+      s = s.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+      // Links
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      // Bold & Italic
+      s = s.replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+      // Strikethrough
+      s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+      return s;
+    }
+
+    const codeStore = new Map();
+    let codeCounter = 0;
+
+    function renderMarkdown(rawText, isStreaming = false) {
+      if (!rawText) return '';
+      let text = String(rawText);
+
+      // Extract <think>...</think> blocks
+      let thinkHtml = '';
+      if (state.settings.showThink) {
+        const thinkRegex = /<think>([\s\S]*?)(<\/think>|$)/g;
+        text = text.replace(thinkRegex, (_, inner, closeTag) => {
+          const isOpen = !closeTag && isStreaming;
+          const label = isOpen ? 'กำลังคิดวิเคราะห์...' : 'กระบวนการคิด (Thinking)';
+          const dot = isOpen ? '<span class="pulse-dot"></span>' : '<span>💭</span>';
+          thinkHtml += `<details class="think-box"${isOpen ? ' open' : ''}><summary>${dot}<span>${label}</span></summary><div class="think-content">${escapeHtml(inner.trim())}</div></details>`;
+          return '';
+        });
+      } else {
+        text = text.replace(/<think>[\s\S]*?(<\/think>|$)/g, '');
+      }
+
+      // Extract fenced code blocks into placeholders
+      const blocks = [];
+      text = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)(```|$)/g, (_, lang, code) => {
+        const cleanLang = (lang || 'text').toLowerCase();
+        const id = `cb-${++codeCounter}`;
+        const trimmedCode = code.replace(/\n$/, '');
+        codeStore.set(id, { lang: cleanLang, code: trimmedCode });
+        const canPreview = ['html', 'htm', 'svg', 'xml'].includes(cleanLang);
+        const previewBtn = canPreview
+          ? `<button class="code-btn preview" data-artifact-id="${id}">▶ ดูตัวอย่าง (Preview)</button>`
+          : '';
+        const html = `<div class="code-block"><div class="code-header"><span class="code-lang">${escapeHtml(cleanLang)}</span><div class="code-actions">${previewBtn}<button class="code-btn" data-copy-code="${id}">คัดลอก</button></div></div><pre><code>${escapeHtml(trimmedCode)}</code></pre></div>`;
+        blocks.push(html);
+        return `\n@@CODEBLOCK_${blocks.length - 1}@@\n`;
+      });
+
+      const lines = text.split('\n');
+      let html = '';
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (!trimmed) { i++; continue; }
+
+        // Placeholder for code block
+        const cbMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/);
+        if (cbMatch) {
+          html += blocks[Number(cbMatch[1])];
+          i++;
+          continue;
+        }
+
+        // Horizontal rule
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+          html += '<hr />';
+          i++;
+          continue;
+        }
+
+        // Heading
+        const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        if (hMatch) {
+          const lvl = hMatch[1].length;
+          html += `<h${lvl}>${renderInline(hMatch[2])}</h${lvl}>`;
+          i++;
+          continue;
+        }
+
+        // Blockquote
+        if (trimmed.startsWith('>')) {
+          let quoteLines = [];
+          while (i < lines.length && lines[i].trim().startsWith('>')) {
+            quoteLines.push(lines[i].trim().replace(/^>\s?/, ''));
+            i++;
+          }
+          html += `<blockquote>${quoteLines.map(renderInline).join('<br />')}</blockquote>`;
+          continue;
+        }
+
+        // Table
+        if (trimmed.includes('|') && i + 1 < lines.length && /^\|?[\s:-]+\|[\s|:-]+\|?$/.test(lines[i + 1].trim())) {
+          const parseRow = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+          const headers = parseRow(trimmed);
+          i += 2;
+          let rows = [];
+          while (i < lines.length && lines[i].trim().includes('|') && lines[i].trim() !== '') {
+            rows.push(parseRow(lines[i]));
+            i++;
+          }
+          html += '<table><thead><tr>' + headers.map((h) => `<th>${renderInline(h)}</th>`).join('') + '</tr></thead><tbody>' +
+            rows.map((r) => '<tr>' + headers.map((_, idx) => `<td>${renderInline(r[idx] || '')}</td>`).join('') + '</tr>').join('') +
+            '</tbody></table>';
+          continue;
+        }
+
+        // Unordered list
+        if (/^[-*•]\s+/.test(trimmed)) {
+          html += '<ul>';
+          while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+            html += `<li>${renderInline(lines[i].trim().replace(/^[-*•]\s+/, ''))}</li>`;
+            i++;
+          }
+          html += '</ul>';
+          continue;
+        }
+
+        // Ordered list
+        if (/^\d+\.\s+/.test(trimmed)) {
+          html += '<ol>';
+          while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+            html += `<li>${renderInline(lines[i].trim().replace(/^\d+\.\s+/, ''))}</li>`;
+            i++;
+          }
+          html += '</ol>';
+          continue;
+        }
+
+        // Paragraph
+        let para = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() !== '' &&
+          !/^@@CODEBLOCK_\d+@@$/.test(lines[i].trim()) &&
+          !/^(#{1,4})\s+/.test(lines[i].trim()) &&
+          !/^[-*•]\s+/.test(lines[i].trim()) &&
+          !/^\d+\.\s+/.test(lines[i].trim()) &&
+          !lines[i].trim().startsWith('>')
+        ) {
+          para.push(renderInline(lines[i]));
+          i++;
+        }
+        html += `<p>${para.join('<br />')}</p>`;
+      }
+
+      return thinkHtml + html;
+    }
+
+    /* =====================================================================
+       6. UI RENDERING
+       ===================================================================== */
+    function renderConnStatus() {
+      const pf = getActiveProfile();
+      const dot = $('connDot');
+      const lbl = $('connLabel');
+      const demoBtn = $('btnDemoToggle');
+
+      if (state.settings.demoMode || pf.type === 'demo') {
+        state.connStatus = 'demo';
+        dot.className = 'status-dot demo';
+        lbl.textContent = 'โหมดทดลอง (Demo)';
+        demoBtn.classList.add('active');
+      } else if (state.connStatus === 'online') {
+        dot.className = 'status-dot online';
+        lbl.textContent = pf.name;
+        demoBtn.classList.remove('active');
+      } else {
+        dot.className = 'status-dot error';
+        lbl.textContent = `${pf.name} (ยังไม่เชื่อม)`;
+        demoBtn.classList.remove('active');
+      }
+
+      $('currentModelName').textContent = state.settings.demoMode ? 'localmind-demo' : (state.currentModel || pf.defaultModel || 'เลือกโมเดล');
+      const badge = $('currentModelBadge');
+      if (state.settings.demoMode) {
+        badge.innerHTML = '<span class="badge demo">Demo</span>';
+      } else if (isVisionModel(state.currentModel)) {
+        badge.innerHTML = '<span class="badge vision">Vision</span>';
+      } else {
+        badge.innerHTML = '';
+      }
+
+      const sk = getActiveSkill();
+      if (sk) {
+        $('activeSkillEmoji').textContent = sk.emoji || '✨';
+        $('activeSkillName').textContent = sk.name;
+        $('btnActiveSkillTop').style.display = 'inline-flex';
+      } else {
+        $('btnActiveSkillTop').style.display = 'none';
+      }
+    }
+
+    function renderModelDropdown() {
+      const listEl = $('modelList');
+      const items = state.settings.demoMode
+        ? ['localmind-demo', 'deepseek-r1:8b (demo)', 'gemma3:4b (vision demo)']
+        : (state.models.length ? state.models : [getActiveProfile().defaultModel].filter(Boolean));
+
+      if (!items.length) {
+        listEl.innerHTML = '<div style="padding:10px;font-size:12.5px;color:var(--text-muted);text-align:center;">ไม่พบโมเดล กด ↻ ดึงใหม่ หรือพิมพ์ชื่อโมเดลด้านล่าง</div>';
+        return;
+      }
+      listEl.innerHTML = items.map((m) => {
+        const sel = m === state.currentModel;
+        const vis = isVisionModel(m) ? '<span class="badge vision">Vision</span>' : '';
+        return `<button class="dropdown-item${sel ? ' selected' : ''}" data-select-model="${escapeHtml(m)}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(m)}</span>${vis}</button>`;
+      }).join('');
+    }
+
+    function renderSkillDropdown() {
+      const dd = $('skillDropdown');
+      dd.innerHTML = state.skills.map((s) => {
+        const sel = s.id === state.activeSkillId;
+        return `<button class="dropdown-item${sel ? ' selected' : ''}" data-pick-skill="${s.id}"><span>${escapeHtml(s.emoji)} ${escapeHtml(s.name)}</span></button>`;
+      }).join('') +
+      `<div style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px;"><button class="dropdown-item" id="btnDdNewSkill" style="color:var(--accent);font-weight:600;">+ สร้างสกิลใหม่</button></div>`;
+    }
+
+    function groupChatsByDate(chats) {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const dayMs = 86400000;
+      const groups = { pinned: [], today: [], yesterday: [], week: [], older: [] };
+      for (const c of chats) {
+        if (c.pinned) { groups.pinned.push(c); continue; }
+        const t = c.updatedAt || c.createdAt || 0;
+        if (t >= startOfToday) groups.today.push(c);
+        else if (t >= startOfToday - dayMs) groups.yesterday.push(c);
+        else if (t >= startOfToday - 7 * dayMs) groups.week.push(c);
+        else groups.older.push(c);
+      }
+      return groups;
+    }
+
+    function renderSidebar() {
+      const chatsPane = $('sidebarChatsPane');
+      const skillsPane = $('sidebarSkillsPane');
+
+      chatsPane.style.display = state.sideTab === 'chats' ? 'block' : 'none';
+      skillsPane.style.display = state.sideTab === 'skills' ? 'block' : 'none';
+
+      // Chats list
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = state.chats
+        .filter((c) => !q || (c.title || '').toLowerCase().includes(q) || (c.messages || []).some((m) => (m.content || '').toLowerCase().includes(q)))
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      if (!filtered.length) {
+        chatsPane.innerHTML = `<div style="padding:20px 10px;text-align:center;color:var(--text-subtle);font-size:13px;">${q ? 'ไม่พบแชทที่ค้นหา' : 'ยังไม่มีประวัติแชท<br/>กด "แชทใหม่" เพื่อเริ่มต้น'}</div>`;
+      } else {
+        const g = groupChatsByDate(filtered);
+        const renderGroup = (label, list) => {
+          if (!list.length) return '';
+          return `<div class="group-label">${label}</div>` + list.map((c) => {
+            const act = c.id === state.activeChatId;
+            return `<div class="chat-item${act ? ' active' : ''}" data-chat-id="${c.id}">
+              ${c.pinned ? '<span class="chat-item-pin" title="ปักหมุด">📌</span>' : ''}
+              <span class="chat-item-title">${escapeHtml(c.title || 'แชทใหม่')}</span>
+              <div class="chat-item-actions">
+                <button class="icon-btn-sm" data-pin-chat="${c.id}" title="${c.pinned ? 'เลิกปักหมุด' : 'ปักหมุด'}">📌</button>
+                <button class="icon-btn-sm" data-rename-chat="${c.id}" title="เปลี่ยนชื่อ">✏</button>
+                <button class="icon-btn-sm" data-export-chat="${c.id}" title="ส่งออก Markdown">⬇</button>
+                <button class="icon-btn-sm danger" data-delete-chat="${c.id}" title="ลบ">🗑</button>
+              </div>
+            </div>`;
+          }).join('');
+        };
+        chatsPane.innerHTML =
+          renderGroup('ปักหมุด', g.pinned) +
+          renderGroup('วันนี้', g.today) +
+          renderGroup('เมื่อวาน', g.yesterday) +
+          renderGroup('7 วันที่แล้ว', g.week) +
+          renderGroup('เก่ากว่า', g.older);
+      }
+
+      // Skills list
+      skillsPane.innerHTML = `<button class="btn-new-chat" id="btnNewSkillSide" style="margin-bottom:10px;">+ สร้างสกิลใหม่</button>` +
+        state.skills.map((s) => {
+          const act = s.id === state.activeSkillId;
+          return `<div class="skill-side-item${act ? ' active' : ''}" data-side-skill="${s.id}">
+            <div class="skill-side-head">
+              <span>${escapeHtml(s.emoji)}</span>
+              <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(s.name)}</span>
+              <button class="icon-btn-sm" data-edit-skill="${s.id}" title="แก้ไขสกิล">✏</button>
+            </div>
+            <div class="skill-side-desc">${escapeHtml(s.desc || '')}</div>
+          </div>`;
+        }).join('');
+    }
+
+    function getGreeting() {
+      const h = new Date().getHours();
+      if (h < 12) return 'สวัสดีตอนเช้าครับ';
+      if (h < 17) return 'สวัสดีตอนบ่ายครับ';
+      if (h < 21) return 'สวัสดีตอนเย็นครับ';
+      return 'สวัสดีตอนดึกครับ';
+    }
+
+    function renderChat() {
+      const container = $('chatContainer');
+      const chat = getActiveChat();
+
+      if (!chat || !chat.messages || !chat.messages.length) {
+        const quickSkills = state.skills.map((s) =>
+          `<button class="quick-skill-btn${s.id === state.activeSkillId ? ' active' : ''}" data-quick-skill="${s.id}">${escapeHtml(s.emoji)} ${escapeHtml(s.name)}</button>`
+        ).join('');
+        container.innerHTML = `
+          <div class="welcome">
+            <div class="welcome-badge">🔒 Local-First · ทำงานออฟไลน์ได้ 100%</div>
+            <h1>${getGreeting()} วันนี้ให้ช่วยอะไรดี?</h1>
+            <p>LocalMind เชื่อมต่อกับ Ollama, LM Studio หรือ llama.cpp ในเครื่องของคุณ พร้อมอัพไฟล์ แคปหน้าจอ และ Artifacts Preview</p>
+            <div class="quick-skills">${quickSkills}</div>
+            <div class="prompt-grid">
+              <button class="prompt-card" data-prompt="ช่วยสร้างหน้าเว็บ Pomodoro Timer สวยๆ ในไฟล์ HTML เดียวที่มีธีมสีครีมอบอุ่น" data-prompt-skill="sk-coder">
+                <div class="prompt-card-title">💻 เขียนโค้ดพร้อม Preview</div>
+                <div class="prompt-card-desc">สร้างเว็บแอปในไฟล์เดียวแล้วกดดูตัวอย่างสดแบบ Claude Artifacts</div>
+              </button>
+              <button class="prompt-card" data-prompt="ช่วยสรุปโครงสร้างการวางแผนโปรเจกต์ AI Local ในบ้าน พร้อมตารางเปรียบเทียบฮาร์ดแวร์และ Action Items" data-prompt-skill="sk-doc">
+                <div class="prompt-card-title">📄 สรุปเอกสาร / วางแผน</div>
+                <div class="prompt-card-desc">แนบไฟล์ .txt/.md/.csv/.json หรือโค้ดให้ AI ช่วยวิเคราะห์ได้ทันที</div>
+              </button>
+              <button class="prompt-card" data-prompt="ช่วยอธิบายวิธีตรวจสอบปัญหา UI และประสิทธิภาพจากภาพแคปหน้าจอที่ฉันกำลังจะส่งให้" data-prompt-skill="sk-vision">
+                <div class="prompt-card-title">📸 วิเคราะห์ภาพหน้าจอ</div>
+                <div class="prompt-card-desc">กดปุ่มแคปจอแล้วครอบภาพ หรือวางรูปด้วย Ctrl+V ได้เลย</div>
+              </button>
+              <button class="prompt-card" data-prompt="ช่วยเกลาประโยคนี้ให้ดูเป็นมืออาชีพและเป็นธรรมชาติมากขึ้น: 'ผมอยากจะขอรบกวนช่วยเช็คไฟล์ที่ส่งไปให้หน่อยนะครับว่าโอเคไหม'" data-prompt-skill="sk-editor">
+                <div class="prompt-card-title">📝 แปล / เกลาภาษา</div>
+                <div class="prompt-card-desc">ปรับโทนภาษาไทย-อังกฤษให้สละสลวยตรงตามบริบท</div>
+              </button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = chat.messages.map((m, idx) => renderMessageHtml(m, idx, idx === chat.messages.length - 1)).join('');
+    }
+
+    function renderMessageHtml(m, idx, isLast) {
+      const atts = (m.attachments || []).map((a) => {
+        if (a.type === 'image') {
+          return `<img class="att-img-thumb" src="${a.dataUrl}" alt="${escapeHtml(a.name)}" data-lightbox="${a.dataUrl}" />`;
+        }
+        return `<span class="att-file-chip">📄 ${escapeHtml(a.name)}</span>`;
+      }).join('');
+
+      if (m.role === 'user') {
+        return `<div class="msg user" data-msg-idx="${idx}">
+          <div class="msg-body">
+            ${atts ? `<div class="msg-attachments">${atts}</div>` : ''}
+            <div class="msg-user-bubble">${escapeHtml(m.content)}</div>
+            <div class="msg-actions">
+              <button class="msg-action-btn" data-copy-msg="${idx}">คัดลอก</button>
+              <button class="msg-action-btn" data-edit-msg="${idx}">แก้ไข & ส่งใหม่</button>
+              <button class="msg-action-btn" data-del-msg="${idx}">ลบ</button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      const isStreamingThis = state.isGenerating && isLast;
+      const bodyHtml = m.content
+        ? renderMarkdown(m.content, isStreamingThis)
+        : (isStreamingThis ? '<div class="typing-dots"><span></span><span></span><span></span></div>' : '<span style="color:var(--text-subtle);">(ไม่มีข้อความ)</span>');
+
+      return `<div class="msg assistant" data-msg-idx="${idx}">
+        <div class="msg-avatar">LM</div>
+        <div class="msg-body">
+          <div class="msg-meta">
+            <strong>LocalMind</strong>
+            ${m.model ? `<span>· ${escapeHtml(m.model)}</span>` : ''}
+            ${m.skillName ? `<span class="badge">${escapeHtml(m.skillName)}</span>` : ''}
+          </div>
+          <div class="prose">${bodyHtml}</div>
+          ${isStreamingThis ? '' : `<div class="msg-actions">
+            <button class="msg-action-btn" data-copy-msg="${idx}">คัดลอก</button>
+            <button class="msg-action-btn" data-regen-msg="${idx}">↻ สร้างใหม่</button>
+            <button class="msg-action-btn" data-speak-msg="${idx}">🔊 อ่านออกเสียง</button>
+            <button class="msg-action-btn" data-del-msg="${idx}">ลบ</button>
+          </div>`}
+        </div>
+      </div>`;
+    }
+
+    function renderDraftAttachments() {
+      const wrap = $('composerAttachments');
+      if (!state.draftAttachments.length) {
+        wrap.style.display = 'none';
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.style.display = 'flex';
+      wrap.innerHTML = state.draftAttachments.map((a, i) => {
+        const preview = a.type === 'image' ? `<img src="${a.dataUrl}" alt="" />` : '<span>📄</span>';
+        return `<div class="draft-att">${preview}<span class="draft-att-name" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</span><button class="draft-att-rm" data-rm-att="${i}">✕</button></div>`;
+      }).join('');
+    }
+
+    function scrollToBottom(force = false) {
+      const el = $('chatScroll');
+      if (force || el.scrollHeight - el.scrollTop - el.clientHeight < 180) {
+        el.scrollTop = el.scrollHeight;
+      }
+    }
+
+    /* =====================================================================
+       7. FILE, IMAGE & SCREEN CAPTURE
+       ===================================================================== */
+    function compressImageToDataUrl(fileOrCanvas, maxDim = 1600, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const process = (source, w, h) => {
+          let nw = w, nh = h;
+          if (nw > maxDim || nh > maxDim) {
+            const ratio = Math.min(maxDim / nw, maxDim / nh);
+            nw = Math.round(nw * ratio);
+            nh = Math.round(nh * ratio);
+          }
+          const c = document.createElement('canvas');
+          c.width = nw;
+          c.height = nh;
+          c.getContext('2d').drawImage(source, 0, 0, nw, nh);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        if (fileOrCanvas instanceof HTMLCanvasElement) {
+          return process(fileOrCanvas, fileOrCanvas.width, fileOrCanvas.height);
+        }
+        const img = new Image();
+        const url = URL.createObjectURL(fileOrCanvas);
+        img.onload = () => { URL.revokeObjectURL(url); process(img, img.width, img.height); };
+        img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+        img.src = url;
+      });
+    }
+
+    async function handleFiles(fileList) {
+      for (const file of Array.from(fileList)) {
+        if (file.type.startsWith('image/')) {
+          try {
+            const dataUrl = await compressImageToDataUrl(file);
+            state.draftAttachments.push({ type: 'image', name: file.name || 'image.jpg', dataUrl });
+          } catch {
+            toast(`ไม่สามารถอ่านรูป ${file.name} ได้`, 'error');
+          }
+        } else if (file.name.toLowerCase().endsWith('.pdf')) {
+          toast('ไฟล์ PDF: แนะนำให้คัดลอกข้อความวางในแชท หรือใช้สกิลนักวิเคราะห์เอกสาร', 'warning');
+          try {
+            const text = await file.text();
+            const clean = text.replace(/[^\x20-\x7E\u0E00-\u0E7F\n\r\t]/g, ' ').replace(/\s{3,}/g, ' ').slice(0, 12000);
+            state.draftAttachments.push({ type: 'text', name: file.name, content: clean || '(ไม่สามารถดึงข้อความจาก PDF แบบเข้ารหัสได้)' });
+          } catch {}
+        } else {
+          try {
+            const text = await file.text();
+            state.draftAttachments.push({ type: 'text', name: file.name, content: text.slice(0, 60000) });
+          } catch {
+            toast(`ไม่สามารถอ่านไฟล์ ${file.name} ได้`, 'error');
+          }
+        }
+      }
+      renderDraftAttachments();
+    }
+
+    async function startScreenCapture() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        toast('เบราว์เซอร์นี้ไม่รองรับการแคปหน้าจอ (ลองใช้ Chrome/Edge หรือ Ctrl+V)', 'warning');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        const video = document.createElement('video');
+        video.srcObject = stream;
+        await video.play();
+        await new Promise((r) => setTimeout(r, 150));
+
+        const fullCanvas = document.createElement('canvas');
+        fullCanvas.width = video.videoWidth;
+        fullCanvas.height = video.videoHeight;
+        fullCanvas.getContext('2d').drawImage(video, 0, 0);
+        stream.getTracks().forEach((t) => t.stop());
+
+        openCropModal(fullCanvas);
+      } catch (e) {
+        if (e.name !== 'NotAllowedError') toast('ยกเลิกหรือแคปหน้าจอไม่สำเร็จ', 'warning');
+      }
+    }
+
+    function openCropModal(sourceCanvas) {
+      state.cropImage = sourceCanvas;
+      state.cropRect = null;
+      const canvas = $('cropCanvas');
+      const maxW = Math.min(820, window.innerWidth - 80);
+      const scale = Math.min(1, maxW / sourceCanvas.width);
+      canvas.width = Math.round(sourceCanvas.width * scale);
+      canvas.height = Math.round(sourceCanvas.height * scale);
+      const draw = () => {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(sourceCanvas, 0, 0, canvas.width, canvas.height);
+        if (state.cropRect) {
+          const { x, y, w, h } = state.cropRect;
+          ctx.fillStyle = 'rgba(0,0,0,0.45)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(
+            sourceCanvas,
+            x / scale, y / scale, w / scale, h / scale,
+            x, y, w, h
+          );
+          ctx.strokeStyle = '#c96442';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, w, h);
+        }
+      };
+      draw();
+
+      let dragging = false, sx = 0, sy = 0;
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: Math.max(0, Math.min(canvas.width, (clientX - rect.left) * (canvas.width / rect.width))),
+          y: Math.max(0, Math.min(canvas.height, (clientY - rect.top) * (canvas.height / rect.height))),
+        };
+      };
+      canvas.onpointerdown = (e) => {
+        dragging = true;
+        const p = getPos(e);
+        sx = p.x; sy = p.y;
+        state.cropRect = { x: sx, y: sy, w: 0, h: 0 };
+        canvas.setPointerCapture(e.pointerId);
+      };
+      canvas.onpointermove = (e) => {
+        if (!dragging) return;
+        const p = getPos(e);
+        state.cropRect = { x: Math.min(sx, p.x), y: Math.min(sy, p.y), w: Math.abs(p.x - sx), h: Math.abs(p.y - sy) };
+        draw();
+      };
+      canvas.onpointerup = () => { dragging = false; };
+
+      $('btnCropFull').onclick = async () => {
+        const dataUrl = await compressImageToDataUrl(sourceCanvas);
+        state.draftAttachments.push({ type: 'image', name: `screenshot-${Date.now()}.jpg`, dataUrl });
+        renderDraftAttachments();
+        $('cropModal').classList.remove('open');
+        toast('แนบภาพหน้าจอแล้ว', 'success');
+      };
+      $('btnCropApply').onclick = async () => {
+        if (!state.cropRect || state.cropRect.w < 10 || state.cropRect.h < 10) {
+          return $('btnCropFull').onclick();
+        }
+        const { x, y, w, h } = state.cropRect;
+        const out = document.createElement('canvas');
+        out.width = Math.round(w / scale);
+        out.height = Math.round(h / scale);
+        out.getContext('2d').drawImage(sourceCanvas, x / scale, y / scale, w / scale, h / scale, 0, 0, out.width, out.height);
+        const dataUrl = await compressImageToDataUrl(out);
+        state.draftAttachments.push({ type: 'image', name: `capture-crop-${Date.now()}.jpg`, dataUrl });
+        renderDraftAttachments();
+        $('cropModal').classList.remove('open');
+        toast('แนบภาพที่ครอบแล้ว', 'success');
+      };
+
+      $('cropModal').classList.add('open');
+    }
+
+    /* =====================================================================
+       8. API ADAPTERS (Ollama Native, OpenAI-Compatible, Demo Mode)
+       ===================================================================== */
+    function normalizeBaseUrl(url = '', type = 'ollama') {
+      let clean = url.trim().replace(/\/+$/, '');
+      if (type === 'openai' && clean && !/\/v1$/i.test(clean)) {
+        clean += '/v1';
+      }
+      return clean;
+    }
+
+    async function fetchModelsFromProfile(pf) {
+      if (!pf || pf.type === 'demo') return ['localmind-demo'];
+      const base = normalizeBaseUrl(pf.url, pf.type);
+      const headers = {};
+      if (pf.apiKey) headers['Authorization'] = `Bearer ${pf.apiKey}`;
+      const endpoint = pf.type === 'ollama' ? `${base}/api/tags` : `${base}/models`;
+      const res = await fetch(endpoint, { headers });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (pf.type === 'ollama') {
+        return (data.models || []).map((m) => m.name).filter(Boolean);
+      }
+      return (data.data || []).map((m) => m.id).filter(Boolean);
+    }
+
+    function buildSystemPrompt() {
+      const parts = [];
+      if (state.settings.globalSystemPrompt) parts.push(state.settings.globalSystemPrompt.trim());
+      const sk = getActiveSkill();
+      if (sk) {
+        if (sk.systemPrompt) parts.push(`[สกิลที่ใช้งาน: ${sk.name}]\n${sk.systemPrompt.trim()}`);
+        if (sk.knowledge) parts.push(`[คลังความรู้ประจำสกิล]\n${sk.knowledge.trim()}`);
+      }
+      return parts.join('\n\n');
+    }
+
+    function formatMessagesForApi(chat, providerType) {
+      const limit = Math.max(2, Number(state.settings.historyLimit) || 20);
+      const history = (chat.messages || []).slice(-limit);
+      const sys = buildSystemPrompt();
+      const out = [];
+      if (sys) out.push({ role: 'system', content: sys });
+
+      for (const m of history) {
+        if (m.role === 'assistant') {
+          out.push({ role: 'assistant', content: m.content || '' });
+          continue;
+        }
+        let textContent = m.content || '';
+        const textAtts = (m.attachments || []).filter((a) => a.type === 'text');
+        for (const a of textAtts) {
+          textContent += `\n\n--- ไฟล์แนบ: ${a.name} ---\n${a.content}\n--- จบไฟล์แนบ ---`;
+        }
+        const imgAtts = (m.attachments || []).filter((a) => a.type === 'image');
+
+        if (providerType === 'ollama') {
+          const msg = { role: 'user', content: textContent };
+          if (imgAtts.length) {
+            msg.images = imgAtts.map((a) => a.dataUrl.split(',')[1] || '');
+          }
+          out.push(msg);
+        } else {
+          if (imgAtts.length) {
+            const parts = [{ type: 'text', text: textContent }];
+            for (const a of imgAtts) {
+              parts.push({ type: 'image_url', image_url: { url: a.dataUrl } });
+            }
+            out.push({ role: 'user', content: parts });
+          } else {
+            out.push({ role: 'user', content: textContent });
+          }
+        }
+      }
+      return out;
+    }
+
+    async function streamDemoResponse(userMsg, onChunk, signal) {
+      const sk = getActiveSkill();
+      const hasImg = (userMsg.attachments || []).some((a) => a.type === 'image');
+      const files = (userMsg.attachments || []).filter((a) => a.type === 'text').map((a) => a.name);
+      let think = `ผู้ใช้ส่งคำถาม: "${(userMsg.content || '').slice(0, 60)}"\nสกิลที่เลือก: ${sk ? sk.name : 'ทั่วไป'}\n`;
+      if (hasImg) think += 'ตรวจพบภาพแนบ/แคปหน้าจอ -> เตรียมอธิบายองค์ประกอบภาพ\n';
+      if (files.length) think += `ตรวจพบไฟล์แนบ: ${files.join(', ')}\n`;
+
+      let reply = `<think>\n${think}</think>\n\n`;
+      reply += `สวัสดีครับ! นี่คือคำตอบจำลองจาก **LocalMind Demo Mode** (สกิล: *${sk ? sk.name : 'ทั่วไป'}*) 🎉\n\n`;
+      if (hasImg) reply += `✅ **ได้รับภาพแนบ/ภาพแคปหน้าจอของคุณแล้ว** เมื่อเชื่อมต่อโมเดล Vision จริง (เช่น \`gemma3:4b\`, \`llava\`, \`qwen2.5vl\`) ระบบจะส่งภาพนี้ให้ AI วิเคราะห์ได้ทันที\n\n`;
+      if (files.length) reply += `📎 **ได้รับไฟล์แนบ:** ${files.map((f) => `\`${f}\``).join(', ')} เนื้อหาไฟล์ถูกนำเข้าบริบทเรียบร้อยแล้ว\n\n`;
+
+      if (/โค้ด|เว็บ|html|timer|pomodoro|preview|artifact/i.test(userMsg.content || '') || (sk && sk.id === 'sk-coder')) {
+        reply += `ตัวอย่างโค้ด HTML ที่คุณสามารถกดปุ่ม **▶ ดูตัวอย่าง (Preview)** มุมขวาบนของบล็อกโค้ดเพื่อทดสอบ **Claude Artifacts** ได้ทันที:\n\n`;
+        reply += "```html\n<!DOCTYPE html>\n<html lang=\"th\">\n<head><meta charset=\"UTF-8\"><style>\nbody{font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#faf9f5;color:#1f1e1b;}\n.card{background:#fff;padding:28px 36px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.08);text-align:center;border:1px solid #e5e1d8;}\nbutton{background:#c96442;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;margin:4px;font-size:15px;}\n#t{font-size:48px;font-weight:800;margin:10px 0;font-variant-numeric:tabular-nums;}\n</style></head>\n<body>\n<div class=\"card\">\n  <h2 style=\"margin:0\">🍅 Pomodoro Timer</h2>\n  <div id=\"t\">25:00</div>\n  <button onclick=\"toggle()\">เริ่ม / หยุด</button>\n  <button style=\"background:#6b685f\" onclick=\"reset()\">รีเซ็ต</button>\n</div>\n<script>\nlet s=1500,iv=null;\nconst fmt=()=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');\nfunction toggle(){if(iv){clearInterval(iv);iv=null;}else{iv=setInterval(()=>{if(s>0){s--;t.textContent=fmt();}},1000);}}\nfunction reset(){clearInterval(iv);iv=null;s=1500;t.textContent=fmt();}\n<\/script>\n</body></html>\n```\n";
+      } else {
+        reply += `| ฟีเจอร์ | สถานะ |\n| :--- | :--- |\n| เชื่อม Ollama / LM Studio | พร้อมใช้งาน (ปิดโหมดทดลองเพื่อเชื่อมต่อ) |\n| อัพไฟล์ & แคปหน้าจอ | ใช้งานได้จริงทันที |\n| Artifacts Preview | กดปุ่ม **ดูตัวอย่าง** บนบล็อก HTML/SVG |\n\nหากต้องการคุยกับสมอง AI ในเครื่องของคุณ กดไอคอน **⚙ ตั้งค่า** มุมซ้ายล่างได้เลยครับ!`;
+      }
+
+      const chunks = reply.match(/[\s\S]{1,14}/g) || [reply];
+      for (const ch of chunks) {
+        if (signal.aborted) break;
+        onChunk(ch);
+        await new Promise((r) => setTimeout(r, 18));
+      }
+    }
+
+    async function callOllamaChat(pf, chat, onChunk, signal) {
+      const base = normalizeBaseUrl(pf.url, 'ollama');
+      const sk = getActiveSkill();
+      const temp = sk && typeof sk.temperature === 'number' ? sk.temperature : state.settings.temperature;
+      const body = {
+        model: state.currentModel || pf.defaultModel,
+        messages: formatMessagesForApi(chat, 'ollama'),
+        stream: state.settings.stream,
+        options: {
+          temperature: Number(temp),
+          top_p: Number(state.settings.topP),
+          num_ctx: Number(state.settings.numCtx),
+          num_predict: Number(state.settings.maxTokens),
+        },
+      };
+      const res = await fetch(`${base}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal,
+      });
+      if (!res.ok) throw new Error(`Ollama ตอบกลับ HTTP ${res.status}`);
+
+      if (!state.settings.stream) {
+        const data = await res.json();
+        const t = data.message?.thinking ? `<think>${data.message.thinking}</think>\n` : '';
+        onChunk(t + (data.message?.content || ''));
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '', inThink = false;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop() || '';
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          try {
+            const obj = JSON.parse(line);
+            const th = obj.message?.thinking;
+            const ct = obj.message?.content;
+            if (th) {
+              if (!inThink) { inThink = true; onChunk('<think>'); }
+              onChunk(th);
+            }
+            if (ct) {
+              if (inThink) { inThink = false; onChunk('</think>\n'); }
+              onChunk(ct);
+            }
+          } catch {}
+        }
+      }
+      if (inThink) onChunk('</think>\n');
+    }
+
+    async function callOpenAIChat(pf, chat, onChunk, signal) {
+      const base = normalizeBaseUrl(pf.url, 'openai');
+      const sk = getActiveSkill();
+      const temp = sk && typeof sk.temperature === 'number' ? sk.temperature : state.settings.temperature;
+      const headers = { 'Content-Type': 'application/json' };
+      if (pf.apiKey) headers['Authorization'] = `Bearer ${pf.apiKey}`;
+      const body = {
+        model: state.currentModel || pf.defaultModel,
+        messages: formatMessagesForApi(chat, 'openai'),
+        temperature: Number(temp),
+        top_p: Number(state.settings.topP),
+        max_tokens: Number(state.settings.maxTokens),
+        stream: state.settings.stream,
+      };
+      const res = await fetch(`${base}/chat/completions`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+        signal,
+      });
+      if (!res.ok) throw new Error(`เซิร์ฟเวอร์ตอบกลับ HTTP ${res.status}`);
+
+      if (!state.settings.stream) {
+        const data = await res.json();
+        const msg = data.choices?.[0]?.message || {};
+        const r = msg.reasoning_content ? `<think>${msg.reasoning_content}</think>\n` : '';
+        onChunk(r + (msg.content || ''));
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '', inThink = false;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop() || '';
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith('data:')) continue;
+          const payload = trimmed.slice(5).trim();
+          if (payload === '[DONE]') break;
+          try {
+            const obj = JSON.parse(payload);
+            const delta = obj.choices?.[0]?.delta || {};
+            if (delta.reasoning_content) {
+              if (!inThink) { inThink = true; onChunk('<think>'); }
+              onChunk(delta.reasoning_content);
+            }
+            if (delta.content) {
+              if (inThink) { inThink = false; onChunk('</think>\n'); }
+              onChunk(delta.content);
+            }
+          } catch {}
+        }
+      }
+      if (inThink) onChunk('</think>\n');
+    }
+
+    /* =====================================================================
+       9. CHAT ACTIONS (Create, Send, Stop, Regenerate, Edit)
+       ===================================================================== */
+    function createNewChat() {
+      state.activeChatId = null;
+      state.draftAttachments = [];
+      renderDraftAttachments();
+      renderChat();
+      renderSidebar();
+      $('composerInput').focus();
+    }
+
+    async function ensureChat(firstText) {
+      let chat = getActiveChat();
+      if (!chat) {
+        chat = {
+          id: uid('chat'),
+          title: (firstText || 'แชทใหม่').slice(0, 42),
+          messages: [],
+          pinned: false,
+          skillId: state.activeSkillId,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        };
+        state.chats.push(chat);
+        state.activeChatId = chat.id;
+      }
+      return chat;
+    }
+
+    function setGeneratingUI(busy) {
+      state.isGenerating = busy;
+      const btn = $('btnSend');
+      if (busy) {
+        btn.classList.add('stop');
+        btn.title = 'หยุดสร้าง (Stop)';
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>';
+      } else {
+        btn.classList.remove('stop');
+        btn.title = 'ส่งข้อความ (Enter)';
+        btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+      }
+    }
+
+    async function sendMessage(overrideText = null) {
+      if (state.isGenerating) {
+        state.abortController?.abort();
+        return;
+      }
+      const inp = $('composerInput');
+      const text = overrideText !== null ? overrideText : inp.value.trim();
+      if (!text && !state.draftAttachments.length) return;
+
+      const chat = await ensureChat(text || (state.draftAttachments[0]?.name || 'แชทใหม่'));
+      const userMsg = {
+        id: uid('msg'),
+        role: 'user',
+        content: text,
+        attachments: [...state.draftAttachments],
+        ts: Date.now(),
+      };
+      chat.messages.push(userMsg);
+      chat.updatedAt = Date.now();
+      if (overrideText === null) {
+        inp.value = '';
+        inp.style.height = 'auto';
+      }
+      state.draftAttachments = [];
+      renderDraftAttachments();
+      await dbPutChat(chat);
+      renderSidebar();
+      await runAssistantTurn(chat, userMsg);
+    }
+
+    async function runAssistantTurn(chat, lastUserMsg) {
+      const sk = getActiveSkill();
+      const pf = getActiveProfile();
+      const isDemo = state.settings.demoMode || pf.type === 'demo';
+      const assistantMsg = {
+        id: uid('msg'),
+        role: 'assistant',
+        content: '',
+        model: isDemo ? 'localmind-demo' : (state.currentModel || pf.defaultModel),
+        skillName: sk ? sk.name : '',
+        ts: Date.now(),
+      };
+      chat.messages.push(assistantMsg);
+      renderChat();
+      scrollToBottom(true);
+
+      state.abortController = new AbortController();
+      setGeneratingUI(true);
+
+      const onChunk = (chunk) => {
+        assistantMsg.content += chunk;
+        renderChat();
+        scrollToBottom(false);
+      };
+
+      try {
+        if (isDemo) {
+          await streamDemoResponse(lastUserMsg, onChunk, state.abortController.signal);
+        } else if (pf.type === 'ollama') {
+          await callOllamaChat(pf, chat, onChunk, state.abortController.signal);
+          state.connStatus = 'online';
+        } else {
+          await callOpenAIChat(pf, chat, onChunk, state.abortController.signal);
+          state.connStatus = 'online';
+        }
+      } catch (e) {
+        if (e.name === 'AbortError') {
+          assistantMsg.content += '\n\n*(หยุดการสร้างแล้ว)*';
+        } else {
+          state.connStatus = 'error';
+          assistantMsg.content = `⚠️ **เชื่อมต่อไม่สำเร็จ:** ${e.message}\n\nลองตรวจสอบว่า Ollama / LM Studio เปิดอยู่และตั้งค่า \`OLLAMA_ORIGINS="*"\` แล้ว หรือสลับเป็น **โหมดทดลอง (Demo Mode)** ด้านบนขวาครับ`;
+          toast('เชื่อมต่อ Local AI ไม่สำเร็จ', 'error');
+        }
+      } finally {
+        setGeneratingUI(false);
+        state.abortController = null;
+        chat.updatedAt = Date.now();
+        await dbPutChat(chat);
+        renderConnStatus();
+        renderChat();
+        scrollToBottom(false);
+      }
+    }
+
+    function exportChatMarkdown(chat) {
+      let md = `# ${chat.title || 'LocalMind Chat'}\n\n`;
+      for (const m of chat.messages || []) {
+        md += `### ${m.role === 'user' ? 'คุณ' : 'LocalMind'}\n${m.content || ''}\n\n`;
+      }
+      downloadBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), `${(chat.title || 'chat').replace(/[^\w\u0E00-\u0E7F-]+/g, '_')}.md`);
+      toast('ส่งออกไฟล์ Markdown แล้ว', 'success');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    /* =====================================================================
+       10. ARTIFACTS PANEL
+       ===================================================================== */
+    function openArtifact(code, lang = 'html') {
+      state.currentArtifactCode = code;
+      state.currentArtifactLang = lang;
+      $('artifactTitle').textContent = `ตัวอย่างสด (${lang.toUpperCase()})`;
+      const frame = $('artifactFrame');
+      const codeView = $('artifactCodeView');
+      codeView.textContent = code;
+      codeView.style.display = 'none';
+      frame.style.display = 'block';
+      $('btnArtifactToggleCode').textContent = 'โค้ด';
+      frame.srcdoc = lang === 'svg'
+        ? `<!DOCTYPE html><html><body style="display:grid;place-items:center;min-height:100vh;margin:0;background:#faf9f5;">${code}</body></html>`
+        : code;
+      $('artifactPanel').classList.add('open');
+    }
+
+    /* =====================================================================
+       11. SETTINGS & SKILLS MODALS
+       ===================================================================== */
+    function openSettings(tab = 'conn') {
+      switchSettingsTab(tab);
+      renderProfilesUI();
+      loadProfileForm(getActiveProfile());
+      loadParamsForm();
+      $('settingsModal').classList.add('open');
+    }
+
+    function switchSettingsTab(tab) {
+      document.querySelectorAll('#settingsTabs .modal-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      $('settingsTabConn').style.display = tab === 'conn' ? 'block' : 'none';
+      $('settingsTabParams').style.display = tab === 'params' ? 'block' : 'none';
+      $('settingsTabSync').style.display = tab === 'sync' ? 'block' : 'none';
+      $('settingsTabGuide').style.display = tab === 'guide' ? 'block' : 'none';
+    }
+
+    function renderProfilesUI() {
+      $('profilesList').innerHTML = state.profiles.map((p) => {
+        const act = p.id === state.activeProfileId;
+        return `<div class="profile-card${act ? ' active' : ''}">
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:13.5px;">${escapeHtml(p.name)}</div>
+            <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(p.type)} · ${escapeHtml(p.url || 'Built-in')}</div>
+          </div>
+          <button class="btn sm${act ? ' primary' : ''}" data-use-profile="${p.id}">${act ? 'ใช้งานอยู่' : 'เลือกใช้'}</button>
+        </div>`;
+      }).join('');
+    }
+
+    function loadProfileForm(p) {
+      if (!p) return;
+      $('pfName').value = p.name || '';
+      $('pfType').value = p.type || 'ollama';
+      $('pfUrl').value = p.url || '';
+      $('pfKey').value = p.apiKey || '';
+      $('pfModel').value = p.defaultModel || '';
+      $('connTestResult').innerHTML = '';
+    }
+
+    function loadParamsForm() {
+      $('paramSysPrompt').value = state.settings.globalSystemPrompt;
+      $('paramTemp').value = state.settings.temperature;
+      $('valTemp').textContent = state.settings.temperature;
+      $('paramTopP').value = state.settings.topP;
+      $('valTopP').textContent = state.settings.topP;
+      $('paramCtx').value = String(state.settings.numCtx);
+      $('paramMaxTokens').value = state.settings.maxTokens;
+      $('paramHistoryLimit').value = state.settings.historyLimit;
+      $('paramTheme').value = state.settings.theme;
+      $('paramStream').checked = state.settings.stream;
+      $('paramShowThink').checked = state.settings.showThink;
+    }
+
+    function openSkillModal(skillId = null) {
+      state.editingSkillId = skillId;
+      const sk = skillId ? state.skills.find((s) => s.id === skillId) : null;
+      $('skillModalTitle').textContent = sk ? 'แก้ไขสกิล' : 'สร้างสกิลใหม่';
+      $('skEmoji').value = sk ? sk.emoji : '✨';
+      $('skTemp').value = sk ? sk.temperature : 0.7;
+      $('skName').value = sk ? sk.name : '';
+      $('skDesc').value = sk ? sk.desc : '';
+      $('skPrompt').value = sk ? sk.systemPrompt : '';
+      $('skKnowledge').value = sk ? (sk.knowledge || '') : '';
+      $('btnDeleteSkill').style.display = sk ? 'inline-flex' : 'none';
+      $('btnDuplicateSkill').style.display = sk ? 'inline-flex' : 'none';
+      $('skillModal').classList.add('open');
+    }
+
+    /* =====================================================================
+       12. EVENT WIRING
+       ===================================================================== */
+    function bindEvents() {
+      // Sidebar toggle
+      const toggleSidebar = () => {
+        if (window.innerWidth <= 860) {
+          $('sidebar').classList.toggle('mobile-open');
+          $('sidebarBackdrop').classList.toggle('show');
+        } else {
+          $('sidebar').classList.toggle('collapsed');
+        }
+      };
+      $('btnToggleSidebar').onclick = toggleSidebar;
+      $('btnCloseSidebarMobile').onclick = toggleSidebar;
+      $('sidebarBackdrop').onclick = () => {
+        $('sidebar').classList.remove('mobile-open');
+        $('sidebarBackdrop').classList.remove('show');
+      };
+
+      $('btnNewChat').onclick = createNewChat;
+      $('searchInput').oninput = (e) => { state.searchQuery = e.target.value; renderSidebar(); };
+
+      document.querySelectorAll('.sidebar-tab').forEach((btn) => {
+        btn.onclick = () => {
+          state.sideTab = btn.dataset.sideTab;
+          document.querySelectorAll('.sidebar-tab').forEach((b) => b.classList.toggle('active', b === btn));
+          renderSidebar();
+        };
+      });
+
+      // Sidebar delegated clicks
+      $('sidebarChatsPane').onclick = async (e) => {
+        const pin = e.target.closest('[data-pin-chat]');
+        const ren = e.target.closest('[data-rename-chat]');
+        const exp = e.target.closest('[data-export-chat]');
+        const del = e.target.closest('[data-delete-chat]');
+        const item = e.target.closest('[data-chat-id]');
+        if (pin) {
+          e.stopPropagation();
+          const c = state.chats.find((x) => x.id === pin.dataset.pinChat);
+          if (c) { c.pinned = !c.pinned; await dbPutChat(c); renderSidebar(); }
+          return;
+        }
+        if (ren) {
+          e.stopPropagation();
+          const c = state.chats.find((x) => x.id === ren.dataset.renameChat);
+          if (!c) return;
+          const name = await customDialog({ title: 'เปลี่ยนชื่อแชท', showInput: true, defaultValue: c.title });
+          if (name) { c.title = name; await dbPutChat(c); renderSidebar(); }
+          return;
+        }
+        if (exp) {
+          e.stopPropagation();
+          const c = state.chats.find((x) => x.id === exp.dataset.exportChat);
+          if (c) exportChatMarkdown(c);
+          return;
+        }
+        if (del) {
+          e.stopPropagation();
+          const ok = await customDialog({ title: 'ลบแชทนี้?', message: 'ไม่สามารถกู้คืนได้หลังจากลบแล้ว', okText: 'ลบ', danger: true });
+          if (ok) {
+            const id = del.dataset.deleteChat;
+            state.chats = state.chats.filter((x) => x.id !== id);
+            if (state.activeChatId === id) state.activeChatId = null;
+            await dbDeleteChat(id);
+            renderSidebar(); renderChat();
+          }
+          return;
+        }
+        if (item) {
+          state.activeChatId = item.dataset.chatId;
+          const c = getActiveChat();
+          if (c && c.skillId) state.activeSkillId = c.skillId;
+          renderConnStatus(); renderSidebar(); renderChat(); scrollToBottom(true);
+          if (window.innerWidth <= 860) {
+            $('sidebar').classList.remove('mobile-open');
+            $('sidebarBackdrop').classList.remove('show');
+          }
+        }
+      };
+
+      $('sidebarSkillsPane').onclick = (e) => {
+        if (e.target.closest('#btnNewSkillSide')) return openSkillModal(null);
+        const edit = e.target.closest('[data-edit-skill]');
+        if (edit) { e.stopPropagation(); return openSkillModal(edit.dataset.editSkill); }
+        const card = e.target.closest('[data-side-skill]');
+        if (card) {
+          state.activeSkillId = card.dataset.sideSkill;
+          renderConnStatus(); renderSidebar(); renderChat();
+          toast(`เปลี่ยนสกิลเป็น "${getActiveSkill().name}"`);
+        }
+      };
+
+      // Header buttons
+      $('btnConnStatus').onclick = () => openSettings('conn');
+      $('btnOpenSettings').onclick = () => openSettings('conn');
+      $('btnQuickSync').onclick = () => openSettings('sync');
+      $('btnDemoToggle').onclick = () => {
+        state.settings.demoMode = !state.settings.demoMode;
+        saveMeta(); renderConnStatus(); renderModelDropdown();
+        toast(state.settings.demoMode ? 'เปิดโหมดทดลอง (Demo)' : 'สลับไปใช้เซิร์ฟเวอร์ Local AI');
+      };
+      $('btnCycleTheme').onclick = () => {
+        const order = ['warm-light', 'warm-dark', 'gemini-dark'];
+        const next = order[(order.indexOf(state.settings.theme) + 1) % order.length];
+        applyTheme(next);
+        const names = { 'warm-light': 'Claude Warm Light', 'warm-dark': 'Claude Warm Dark', 'gemini-dark': 'Gemini Clean Dark' };
+        toast(`ธีม: ${names[next]}`);
+      };
+
+      // Model dropdown
+      $('btnModelDropdown').onclick = (e) => {
+        e.stopPropagation();
+        renderModelDropdown();
+        $('modelDropdown').classList.toggle('open');
+        $('skillDropdown').classList.remove('open');
+      };
+      $('modelDropdown').onclick = (e) => {
+        const sel = e.target.closest('[data-select-model]');
+        if (sel) {
+          state.currentModel = sel.dataset.selectModel;
+          $('modelDropdown').classList.remove('open');
+          renderConnStatus();
+        }
+      };
+      $('btnRefreshModels').onclick = async (e) => {
+        e.stopPropagation();
+        const pf = getActiveProfile();
+        if (state.settings.demoMode || pf.type === 'demo') return toast('ปิดโหมดทดลองเพื่อดึงโมเดลจริง', 'warning');
+        try {
+          state.models = await fetchModelsFromProfile(pf);
+          state.connStatus = 'online';
+          if (state.models.length && !state.models.includes(state.currentModel)) state.currentModel = state.models[0];
+          renderConnStatus(); renderModelDropdown();
+          toast(`พบ ${state.models.length} โมเดล`, 'success');
+        } catch (err) {
+          state.connStatus = 'error';
+          renderConnStatus();
+          toast(`ดึงโมเดลไม่สำเร็จ: ${err.message}`, 'error');
+        }
+      };
+      $('btnAddCustomModel').onclick = () => {
+        const val = $('customModelInput').value.trim();
+        if (!val) return;
+        if (!state.models.includes(val)) state.models.unshift(val);
+        state.currentModel = val;
+        $('customModelInput').value = '';
+        $('modelDropdown').classList.remove('open');
+        renderConnStatus();
+      };
+
+      // Skill menus
+      const openSkillDd = (e) => {
+        e.stopPropagation();
+        renderSkillDropdown();
+        $('skillDropdown').classList.toggle('open');
+        $('modelDropdown').classList.remove('open');
+      };
+      $('btnSkillMenu').onclick = openSkillDd;
+      $('btnActiveSkillTop').onclick = openSkillDd;
+      $('skillDropdown').onclick = (e) => {
+        if (e.target.closest('#btnDdNewSkill')) {
+          $('skillDropdown').classList.remove('open');
+          return openSkillModal(null);
+        }
+        const pick = e.target.closest('[data-pick-skill]');
+        if (pick) {
+          state.activeSkillId = pick.dataset.pickSkill;
+          $('skillDropdown').classList.remove('open');
+          renderConnStatus(); renderSidebar(); renderChat();
+        }
+      };
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.model-selector-wrap')) $('modelDropdown').classList.remove('open');
+        if (!e.target.closest('#btnSkillMenu') && !e.target.closest('#btnActiveSkillTop') && !e.target.closest('#skillDropdown')) $('skillDropdown').classList.remove('open');
+      });
+
+      // Composer
+      const inp = $('composerInput');
+      inp.oninput = () => {
+        inp.style.height = 'auto';
+        inp.style.height = Math.min(200, inp.scrollHeight) + 'px';
+      };
+      inp.onkeydown = (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      };
+      inp.onpaste = async (e) => {
+        const items = e.clipboardData?.items || [];
+        const files = [];
+        for (const it of items) {
+          if (it.kind === 'file') {
+            const f = it.getAsFile();
+            if (f) files.push(f);
+          }
+        }
+        if (files.length) await handleFiles(files);
+      };
+      $('btnSend').onclick = () => sendMessage();
+      $('btnAttachFile').onclick = () => $('fileInput').click();
+      $('fileInput').onchange = (e) => { if (e.target.files?.length) handleFiles(e.target.files); e.target.value = ''; };
+      $('btnScreenCap').onclick = startScreenCapture;
+      $('composerAttachments').onclick = (e) => {
+        const rm = e.target.closest('[data-rm-att]');
+        if (rm) {
+          state.draftAttachments.splice(Number(rm.dataset.rmAtt), 1);
+          renderDraftAttachments();
+        }
+      };
+
+      // Drag & Drop
+      let dragDepth = 0;
+      window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; $('dropOverlay').classList.add('show'); });
+      window.addEventListener('dragleave', (e) => { e.preventDefault(); dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('dropOverlay').classList.remove('show'); });
+      window.addEventListener('dragover', (e) => e.preventDefault());
+      window.addEventListener('drop', async (e) => {
+        e.preventDefault(); dragDepth = 0; $('dropOverlay').classList.remove('show');
+        if (e.dataTransfer?.files?.length) await handleFiles(e.dataTransfer.files);
+      });
+
+      // Chat container delegated clicks
+      $('chatContainer').onclick = async (e) => {
+        const qs = e.target.closest('[data-quick-skill]');
+        if (qs) { state.activeSkillId = qs.dataset.quickSkill; renderConnStatus(); renderSidebar(); renderChat(); return; }
+
+        const pc = e.target.closest('[data-prompt]');
+        if (pc) {
+          if (pc.dataset.promptSkill) state.activeSkillId = pc.dataset.promptSkill;
+          renderConnStatus(); renderSidebar();
+          sendMessage(pc.dataset.prompt);
+          return;
+        }
+
+        const lb = e.target.closest('[data-lightbox]');
+        if (lb) { $('lightboxImg').src = lb.dataset.lightbox; $('lightboxModal').classList.add('open'); return; }
+
+        const copyCode = e.target.closest('[data-copy-code]');
+        if (copyCode) {
+          const item = codeStore.get(copyCode.dataset.copyCode);
+          if (item && await copyText(item.code)) {
+            copyCode.textContent = 'คัดลอกแล้ว!';
+            setTimeout(() => (copyCode.textContent = 'คัดลอก'), 1500);
+          }
+          return;
+        }
+
+        const art = e.target.closest('[data-artifact-id]');
+        if (art) {
+          const item = codeStore.get(art.dataset.artifactId);
+          if (item) openArtifact(item.code, item.lang);
+          return;
+        }
+
+        const chat = getActiveChat();
+        if (!chat) return;
+
+        const copyMsg = e.target.closest('[data-copy-msg]');
+        if (copyMsg) {
+          const m = chat.messages[Number(copyMsg.dataset.copyMsg)];
+          if (m && await copyText(m.content || '')) toast('คัดลอกข้อความแล้ว', 'success');
+          return;
+        }
+
+        const delMsg = e.target.closest('[data-del-msg]');
+        if (delMsg) {
+          chat.messages.splice(Number(delMsg.dataset.delMsg), 1);
+          await dbPutChat(chat); renderChat(); return;
+        }
+
+        const editMsg = e.target.closest('[data-edit-msg]');
+        if (editMsg) {
+          const idx = Number(editMsg.dataset.editMsg);
+          const m = chat.messages[idx];
+          const updated = await customDialog({ title: 'แก้ไขข้อความแล้วรันใหม่', showInput: true, defaultValue: m.content });
+          if (updated !== null && updated !== '') {
+            chat.messages = chat.messages.slice(0, idx);
+            await dbPutChat(chat);
+            sendMessage(updated);
+          }
+          return;
+        }
+
+        const regenMsg = e.target.closest('[data-regen-msg]');
+        if (regenMsg) {
+          const idx = Number(regenMsg.dataset.regenMsg);
+          chat.messages = chat.messages.slice(0, idx);
+          const lastUser = [...chat.messages].reverse().find((x) => x.role === 'user');
+          if (lastUser) runAssistantTurn(chat, lastUser);
+          return;
+        }
+
+        const speakMsg = e.target.closest('[data-speak-msg]');
+        if (speakMsg) {
+          if (!('speechSynthesis' in window)) return toast('เบราว์เซอร์ไม่รองรับการอ่านออกเสียง', 'warning');
+          window.speechSynthesis.cancel();
+          const m = chat.messages[Number(speakMsg.dataset.speakMsg)];
+          const clean = (m.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').replace(/[#*`]/g, '');
+          const u = new SpeechSynthesisUtterance(clean);
+          u.lang = /[\u0E00-\u0E7F]/.test(clean) ? 'th-TH' : 'en-US';
+          window.speechSynthesis.speak(u);
+          toast('กำลังอ่านออกเสียง...');
+        }
+      };
+
+      // Artifact panel
+      $('btnArtifactClose').onclick = () => $('artifactPanel').classList.remove('open');
+      $('btnArtifactCopy').onclick = async () => { if (await copyText(state.currentArtifactCode)) toast('คัดลอกโค้ด Artifact แล้ว', 'success'); };
+      $('btnArtifactToggleCode').onclick = () => {
+        const frame = $('artifactFrame');
+        const cv = $('artifactCodeView');
+        const showingCode = cv.style.display === 'block';
+        cv.style.display = showingCode ? 'none' : 'block';
+        frame.style.display = showingCode ? 'block' : 'none';
+        $('btnArtifactToggleCode').textContent = showingCode ? 'โค้ด' : 'ตัวอย่าง';
+      };
+
+      // Close modals
+      document.querySelectorAll('[data-close-modal]').forEach((b) => {
+        b.onclick = () => $(b.dataset.closeModal).classList.remove('open');
+      });
+      $('lightboxModal').onclick = () => $('lightboxModal').classList.remove('open');
+
+      // Settings tabs
+      document.querySelectorAll('#settingsTabs .modal-tab').forEach((b) => {
+        b.onclick = () => switchSettingsTab(b.dataset.tab);
+      });
+
+      $('profilesList').onclick = (e) => {
+        const btn = e.target.closest('[data-use-profile]');
+        if (!btn) return;
+        state.activeProfileId = btn.dataset.useProfile;
+        const pf = getActiveProfile();
+        if (pf.type === 'demo') state.settings.demoMode = true;
+        else { state.settings.demoMode = false; state.currentModel = pf.defaultModel; }
+        saveMeta(); renderProfilesUI(); loadProfileForm(pf); renderConnStatus();
+      };
+
+      $('btnNewProfile').onclick = () => {
+        const np = { id: uid('pf'), name: 'โปรไฟล์ใหม่', type: 'ollama', url: 'http://localhost:11434', apiKey: '', defaultModel: 'gemma3:4b' };
+        state.profiles.push(np);
+        state.activeProfileId = np.id;
+        saveMeta(); renderProfilesUI(); loadProfileForm(np);
+      };
+
+      $('btnSaveProfile').onclick = () => {
+        const pf = getActiveProfile();
+        pf.name = $('pfName').value.trim() || 'Server';
+        pf.type = $('pfType').value;
+        pf.url = $('pfUrl').value.trim();
+        pf.apiKey = $('pfKey').value.trim();
+        pf.defaultModel = $('pfModel').value.trim();
+        if (pf.type !== 'demo' && pf.defaultModel) state.currentModel = pf.defaultModel;
+        saveMeta(); renderProfilesUI(); renderConnStatus();
+        toast('บันทึกโปรไฟล์แล้ว', 'success');
+      };
+
+      $('btnDeleteProfile').onclick = async () => {
+        if (state.profiles.length <= 1) return toast('ต้องมีอย่างน้อย 1 โปรไฟล์', 'warning');
+        if (!await customDialog({ title: 'ลบโปรไฟล์นี้?', okText: 'ลบ', danger: true })) return;
+        state.profiles = state.profiles.filter((p) => p.id !== state.activeProfileId);
+        state.activeProfileId = state.profiles[0].id;
+        saveMeta(); renderProfilesUI(); loadProfileForm(getActiveProfile()); renderConnStatus();
+      };
+
+      $('btnTestConn').onclick = async () => {
+        const box = $('connTestResult');
+        const tempPf = {
+          type: $('pfType').value,
+          url: $('pfUrl').value.trim(),
+          apiKey: $('pfKey').value.trim(),
+        };
+        if (tempPf.type === 'demo') {
+          box.innerHTML = '<div class="callout">✅ โหมดทดลองพร้อมใช้งานทันที</div>';
+          return;
+        }
+        box.innerHTML = '<div class="callout">กำลังทดสอบการเชื่อมต่อ...</div>';
+        try {
+          const models = await fetchModelsFromProfile(tempPf);
+          state.models = models;
+          state.connStatus = 'online';
+          state.settings.demoMode = false;
+          if (models.length) state.currentModel = models[0];
+          renderConnStatus();
+          box.innerHTML = `<div class="callout" style="border-color:var(--success);">✅ เชื่อมต่อสำเร็จ! พบ <strong>${models.length}</strong> โมเดล:<br/><span style="font-size:12px;color:var(--text-muted);">${escapeHtml(models.slice(0, 12).join(', ') || '(ยังไม่มีโมเดล)')}</span></div>`;
+        } catch (err) {
+          state.connStatus = 'error';
+          renderConnStatus();
+          box.innerHTML = `<div class="callout warn"><strong>❌ เชื่อมต่อไม่สำเร็จ:</strong> ${escapeHtml(err.message)}<br/>หากใช้ Ollama กรุณารันด้วยคำสั่งอนุญาต CORS:<pre>OLLAMA_ORIGINS="*" ollama serve</pre></div>`;
+        }
+      };
+
+      // Params
+      $('paramTemp').oninput = (e) => ($('valTemp').textContent = e.target.value);
+      $('paramTopP').oninput = (e) => ($('valTopP').textContent = e.target.value);
+      $('btnSaveParams').onclick = () => {
+        state.settings.globalSystemPrompt = $('paramSysPrompt').value;
+        state.settings.temperature = Number($('paramTemp').value);
+        state.settings.topP = Number($('paramTopP').value);
+        state.settings.numCtx = Number($('paramCtx').value);
+        state.settings.maxTokens = Number($('paramMaxTokens').value);
+        state.settings.historyLimit = Number($('paramHistoryLimit').value);
+        state.settings.stream = $('paramStream').checked;
+        state.settings.showThink = $('paramShowThink').checked;
+        applyTheme($('paramTheme').value);
+        renderChat();
+        toast('บันทึกพารามิเตอร์แล้ว', 'success');
+      };
+
+      // Sync / Backup / Self-Download
+      $('btnExportBackup').onclick = () => {
+        const incKeys = $('chkExportKeys').checked;
+        const payload = {
+          app: 'LocalMind',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          settings: state.settings,
+          profiles: state.profiles.map((p) => (incKeys ? p : { ...p, apiKey: '' })),
+          skills: state.skills,
+          chats: state.chats,
+        };
+        downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), `localmind-backup-${Date.now()}.json`);
+        toast('ส่งออกไฟล์ Backup สำเร็จ', 'success');
+      };
+      $('btnImportBackup').onclick = () => $('importBackupInput').click();
+      $('importBackupInput').onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          let addedChats = 0;
+          if (Array.isArray(data.chats)) {
+            for (const c of data.chats) {
+              const ex = state.chats.find((x) => x.id === c.id);
+              if (!ex || (c.updatedAt || 0) > (ex.updatedAt || 0)) {
+                if (ex) Object.assign(ex, c); else state.chats.push(c);
+                await dbPutChat(c);
+                addedChats++;
+              }
+            }
+          }
+          if (Array.isArray(data.skills)) {
+            for (const s of data.skills) {
+              if (!state.skills.some((x) => x.id === s.id)) state.skills.push(s);
+            }
+          }
+          if (Array.isArray(data.profiles)) {
+            for (const p of data.profiles) {
+              if (!state.profiles.some((x) => x.id === p.id)) state.profiles.push(p);
+            }
+          }
+          saveMeta(); renderSidebar(); renderChat();
+          toast(`นำเข้าและรวมข้อมูลสำเร็จ (${addedChats} แชท)`, 'success');
+        } catch {
+          toast('ไฟล์ Backup ไม่ถูกต้อง', 'error');
+        }
+        e.target.value = '';
+      };
+      $('btnDownloadSelf').onclick = () => {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), 'LocalMind.html');
+        toast('ดาวน์โหลด LocalMind.html แล้ว', 'success');
+      };
+      $('btnClearAllData').onclick = async () => {
+        if (!await customDialog({ title: 'ลบข้อมูลทั้งหมด?', message: 'ประวัติแชท สกิล และการตั้งค่าทั้งหมดในเครื่องนี้จะถูกลบ', okText: 'ลบทั้งหมด', danger: true })) return;
+        await dbClearChats();
+        localStorage.clear();
+        state.chats = []; state.activeChatId = null;
+        state.settings = { ...DEFAULT_SETTINGS };
+        state.profiles = JSON.parse(JSON.stringify(DEFAULT_PROFILES));
+        state.skills = JSON.parse(JSON.stringify(DEFAULT_SKILLS));
+        renderConnStatus(); renderSidebar(); renderChat();
+        $('settingsModal').classList.remove('open');
+        toast('ลบข้อมูลทั้งหมดแล้ว', 'success');
+      };
+
+      // Skill Modal
+      $('btnSaveSkill').onclick = () => {
+        const name = $('skName').value.trim();
+        if (!name) return toast('กรุณาใส่ชื่อสกิล', 'warning');
+        const payload = {
+          emoji: $('skEmoji').value.trim() || '✨',
+          temperature: Number($('skTemp').value) || 0.7,
+          name,
+          desc: $('skDesc').value.trim(),
+          systemPrompt: $('skPrompt').value.trim(),
+          knowledge: $('skKnowledge').value.trim(),
+        };
+        if (state.editingSkillId) {
+          const sk = state.skills.find((s) => s.id === state.editingSkillId);
+          if (sk) Object.assign(sk, payload);
+        } else {
+          const ns = { id: uid('sk'), ...payload };
+          state.skills.push(ns);
+          state.activeSkillId = ns.id;
+        }
+        saveMeta(); renderConnStatus(); renderSidebar(); renderChat();
+        $('skillModal').classList.remove('open');
+        toast('บันทึกสกิลแล้ว', 'success');
+      };
+      $('btnDuplicateSkill').onclick = () => {
+        const sk = state.skills.find((s) => s.id === state.editingSkillId);
+        if (!sk) return;
+        state.skills.push({ ...sk, id: uid('sk'), name: `${sk.name} (สำเนา)` });
+        saveMeta(); renderSidebar();
+        $('skillModal').classList.remove('open');
+        toast('ทำสำเนาสกิลแล้ว', 'success');
+      };
+      $('btnDeleteSkill').onclick = async () => {
+        if (state.skills.length <= 1) return toast('ต้องมีอย่างน้อย 1 สกิล', 'warning');
+        if (!await customDialog({ title: 'ลบสกิลนี้?', okText: 'ลบ', danger: true })) return;
+        state.skills = state.skills.filter((s) => s.id !== state.editingSkillId);
+        if (state.activeSkillId === state.editingSkillId) state.activeSkillId = state.skills[0].id;
+        saveMeta(); renderConnStatus(); renderSidebar(); renderChat();
+        $('skillModal').classList.remove('open');
+      };
+    }
+
+    /* =====================================================================
+       13. INIT
+       ===================================================================== */
+    async function init() {
+      loadMeta();
+      applyTheme(state.settings.theme);
+      idb = await openDB();
+      state.chats = await dbGetAllChats();
+      const pf = getActiveProfile();
+      if (pf && pf.defaultModel) state.currentModel = pf.defaultModel;
+      bindEvents();
+      renderConnStatus();
+      renderSidebar();
+      renderChat();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  })();
+  </script>
+</body>
+</html>
